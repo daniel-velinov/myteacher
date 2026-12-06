@@ -1,0 +1,11 @@
+node_modules/
+.next/
+/.deployment/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+/Matematika_za_2_klas_Klett.pdf
+/Balgarski_ezik_za_2_klas_Klett.pdf

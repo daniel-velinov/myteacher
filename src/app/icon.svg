@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Owl teacher logo</title>
+  <!-- Badge background -->
+  <circle id="owl-badge" cx="256" cy="256" r="244" fill="#FFF4DC"/>
+
+  <g id="owl-body">
+    <!-- Feet -->
+    <ellipse cx="222" cy="468" rx="22" ry="10" fill="#F4A261"/>
+    <ellipse cx="290" cy="468" rx="22" ry="10" fill="#F4A261"/>
+
+    <!-- Body + head with ear tufts -->
+    <path d="M138 104 L205 152 Q256 138 307 152 L374 104 Q402 205 394 300 Q382 442 256 462 Q130 442 118 300 Q110 205 138 104 Z" fill="#2A9D8F"/>
+
+    <!-- Belly -->
+    <ellipse cx="256" cy="365" rx="86" ry="92" fill="#F7E6C4"/>
+    <g fill="none" stroke="#E2C894" stroke-width="5" stroke-linecap="round">
+      <path d="M226 358 q7 7 14 0"/>
+      <path d="M272 358 q7 7 14 0"/>
+      <path d="M249 378 q7 7 14 0"/>
+    </g>
+  </g>
+
+  <!-- Wings -->
+  <path id="owl-left-wing" d="M122 270 Q86 370 182 432 Q176 345 122 270 Z" fill="#21867A"/>
+  <path id="owl-right-wing" d="M390 270 Q426 370 330 432 Q336 345 390 270 Z" fill="#21867A"/>
+
+  <g id="owl-book">
+    <!-- Open book -->
+    <path d="M172 402 Q214 386 256 404 Q298 386 340 402 L340 452 Q298 436 256 454 Q214 436 172 452 Z" fill="#E76F51"/>
+    <path d="M182 404 Q218 392 252 408 L252 444 Q218 430 182 442 Z" fill="#FFFFFF"/>
+    <path d="M330 404 Q294 392 260 408 L260 444 Q294 430 330 442 Z" fill="#FFFFFF"/>
+    <g stroke="#C9D6D4" stroke-width="3" stroke-linecap="round">
+      <path d="M196 414 Q218 407 238 416"/>
+      <path d="M196 426 Q218 419 238 428"/>
+      <path d="M274 416 Q294 407 316 414"/>
+      <path d="M274 428 Q294 419 316 426"/>
+    </g>
+  </g>
+
+  <g id="owl-eye-whites">
+    <circle cx="200" cy="250" r="44" fill="#FFFFFF"/>
+    <circle cx="312" cy="250" r="44" fill="#FFFFFF"/>
+  </g>
+  <g id="owl-pupils">
+    <g id="owl-left-pupil">
+      <circle cx="206" cy="256" r="20" fill="#264653"/>
+      <circle cx="213" cy="248" r="7" fill="#FFFFFF"/>
+    </g>
+    <g id="owl-right-pupil">
+      <circle cx="306" cy="256" r="20" fill="#264653"/>
+      <circle cx="313" cy="248" r="7" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <g id="owl-face-details">
+    <!-- Glasses -->
+    <g fill="none" stroke="#264653" stroke-width="9" stroke-linecap="round">
+      <circle cx="200" cy="250" r="50"/>
+      <circle cx="312" cy="250" r="50"/>
+      <path d="M250 246 Q256 236 262 246"/>
+    </g>
+
+    <!-- Beak -->
+    <path d="M240 292 L272 292 L256 320 Z" fill="#F4A261" stroke="#F4A261" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- Graduation cap -->
+    <path d="M204 112 L204 142 Q256 160 308 142 L308 112 Z" fill="#1D3540"/>
+    <path d="M256 68 L346 102 L256 136 L166 102 Z" fill="#264653"/>
+    <circle cx="256" cy="102" r="6" fill="#E9C46A"/>
+    <path d="M256 102 L334 108 L334 150" fill="none" stroke="#E9C46A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M326 148 L342 148 L346 172 L322 172 Z" fill="#E9C46A"/>
+  </g>
+</svg>

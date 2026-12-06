@@ -1,0 +1,46 @@
+<style>
+  #teacher-logo-directions .logo-stage { padding: clamp(12px, 3vw, 26px); }
+  #teacher-logo-directions .browser { border: 1px solid light-dark(#ddd7e8, #524762); border-radius: 12px; overflow: hidden; color-scheme: light dark; }
+  #teacher-logo-directions .tab-strip { display: flex; padding: 8px 8px 0; background: light-dark(#ece8f2, #282330); }
+  #teacher-logo-directions .tab { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px 8px 0 0; background: light-dark(#fff, #362e42); color: light-dark(#211a37, #f8f2ff); font: 13px/1.2 system-ui, sans-serif; }
+  #teacher-logo-directions .site-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px; background: #fff; color: #4a249e; font: 700 14px/1.3 system-ui, sans-serif; }
+  #teacher-logo-directions .brand { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; color: #211a37; font-weight: 820; }
+  #teacher-logo-directions .site-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+  #teacher-logo-directions .size-samples { display: flex; gap: 22px; align-items: end; padding-top: 16px; color: light-dark(#493f56, #eee6f6); font: 12px/1.4 system-ui, sans-serif; }
+  #teacher-logo-directions .sample { display: grid; justify-items: center; gap: 5px; }
+  #teacher-logo-directions .mark { --size: 32px; width: var(--size); height: var(--size); border-radius: 24%; background: var(--ink); flex: 0 0 auto; position: relative; }
+  #teacher-logo-directions .small { --size: 16px; }
+  #teacher-logo-directions .book { --ink: #48238c; }
+  #teacher-logo-directions .letter { --ink: #154e41; }
+  #teacher-logo-directions .tiles { --ink: #352069; }
+  #teacher-logo-directions .mark::before, #teacher-logo-directions .mark::after { content: ""; position: absolute; inset: 0; }
+  #teacher-logo-directions .book::before { background: #fff1d3; clip-path: polygon(16% 39%, 31% 39%, 50% 49%, 69% 39%, 84% 39%, 84% 75%, 67% 75%, 50% 85%, 33% 75%, 16% 75%); }
+  #teacher-logo-directions .book::after { background: #f9d27f; clip-path: polygon(50% 11%, 55% 22%, 66% 27%, 55% 32%, 50% 43%, 45% 32%, 34% 27%, 45% 22%); }
+  #teacher-logo-directions .letter::before { background: #d3f0b5; clip-path: polygon(18% 20%, 35% 20%, 50% 46%, 64% 20%, 82% 20%, 53% 72%, 44% 80%, 26% 80%, 26% 66%, 36% 66%, 42% 60%); }
+  #teacher-logo-directions .tiles::before { background: #c9efb8; clip-path: polygon(17% 17%, 45% 17%, 45% 44%, 17% 44%, 17% 56%, 45% 56%, 45% 83%, 17% 83%, 17% 56%, 55% 56%, 83% 56%, 83% 83%, 55% 83%, 55% 56%, 17% 56%); }
+  #teacher-logo-directions .tiles::after { background: #f9d27f; clip-path: polygon(69% 12%, 74% 23%, 85% 30%, 74% 36%, 69% 48%, 63% 36%, 52% 30%, 63% 23%); }
+  @media (max-width: 410px) { #teacher-logo-directions .site-header { gap: 10px 24px; } #teacher-logo-directions .site-links { flex-basis: 100%; } }
+</style>
+<div id="teacher-logo-directions" class="viz-carousel viz-dotted-background" aria-label="My Teacher logo and favicon directions">
+  <section class="logo-stage" data-variant="Open book" aria-label="Open book">
+    <div class="browser">
+      <div class="tab-strip"><div class="tab"><span class="mark book small" aria-hidden="true"></span><span lang="bg">Моят учител</span></div></div>
+      <div class="site-header" lang="bg"><span class="brand"><span class="mark book" aria-hidden="true"></span>Моят учител</span><div class="site-links"><span>Начало</span><span>Български език</span><span>Математика</span></div></div>
+    </div>
+    <div class="size-samples"><span class="sample"><span class="mark book small" aria-hidden="true"></span>16 px</span><span class="sample"><span class="mark book" aria-hidden="true"></span>32 px</span></div>
+  </section>
+  <section class="logo-stage" data-variant="Cyrillic У" aria-label="Cyrillic У" hidden>
+    <div class="browser">
+      <div class="tab-strip"><div class="tab"><span class="mark letter small" aria-hidden="true"></span><span lang="bg">Моят учител</span></div></div>
+      <div class="site-header" lang="bg"><span class="brand"><span class="mark letter" aria-hidden="true"></span>Моят учител</span><div class="site-links"><span>Начало</span><span>Български език</span><span>Математика</span></div></div>
+    </div>
+    <div class="size-samples"><span class="sample"><span class="mark letter small" aria-hidden="true"></span>16 px</span><span class="sample"><span class="mark letter" aria-hidden="true"></span>32 px</span></div>
+  </section>
+  <section class="logo-stage" data-variant="Learning tiles" aria-label="Learning tiles" hidden>
+    <div class="browser">
+      <div class="tab-strip"><div class="tab"><span class="mark tiles small" aria-hidden="true"></span><span lang="bg">Моят учител</span></div></div>
+      <div class="site-header" lang="bg"><span class="brand"><span class="mark tiles" aria-hidden="true"></span>Моят учител</span><div class="site-links"><span>Начало</span><span>Български език</span><span>Математика</span></div></div>
+    </div>
+    <div class="size-samples"><span class="sample"><span class="mark tiles small" aria-hidden="true"></span>16 px</span><span class="sample"><span class="mark tiles" aria-hidden="true"></span>32 px</span></div>
+  </section>
+</div>

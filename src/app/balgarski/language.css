@@ -1,0 +1,28 @@
+.hero.language-hero { background: radial-gradient(ellipse at 82% 48%, #31806b, transparent 56%), linear-gradient(117deg, #123f3c, #1d5b4a); }
+.language-hero .eyebrow, .language-hero .hero-copy > p:not(.eyebrow) { color: #e2f5df; }
+.language-hero .eyebrow span, .language-hero h1 em { color: #bbf0b7; }
+.language-hero .primary { background: #d7f4cb; color: #164633; }
+.language-hero .primary:hover { background: #eafbe4; }
+.language-art { width: 43%; height: 100%; position: absolute; right: 3%; display: grid; place-items: center; }
+.language-art::before { content: ""; width: 75%; aspect-ratio: 1.65; border: 1px dashed #b6e8cb85; border-radius: 50%; transform: rotate(-15deg); }
+.language-spark { position: absolute; color: #f7d983; font-size: 1.75rem; top: 21%; right: 17%; }
+.language-spark.small { color: #c9efbc; top: auto; right: auto; left: 9%; bottom: 23%; }
+.letter-card { position: absolute; width: clamp(4.5rem, 11vw, 8rem); aspect-ratio: .94; border-radius: 1.15rem; display: grid; place-items: center; font-size: clamp(2.15rem, 6vw, 4.5rem); font-weight: 850; box-shadow: inset 0 -.3rem 0 #0002, 0 .45rem .8rem #041e1a55; }
+.letter-a { background: #f8d683; color: #563a15; top: 24%; left: 13%; transform: rotate(-14deg); }
+.letter-b { background: #b7eead; color: #224e34; bottom: 20%; left: 39%; transform: rotate(7deg); }
+.letter-v { background: #fbbdcb; color: #6b3048; top: 23%; right: 8%; transform: rotate(16deg); }
+.language-lesson .question-expression { font-size: clamp(1.13rem, 3.6vw, 1.75rem); line-height: 1.35; }
+.writing-draft { margin-top: 1.2rem; }
+.draft-entry { display: grid; gap: .4rem; margin-block: 1rem; font-weight: 700; }
+.draft-entry textarea { resize: vertical; font: inherit; color: var(--ink); width: 100%; padding: .6rem .75rem; border: 1px solid #b4a9cc; border-radius: .65rem; background: #fcfaff; }
+.draft-checks { border: 0; padding: 0; margin: 0 0 .8rem; }
+.draft-checks legend { font-weight: 750; margin-bottom: .28rem; }
+.draft-checks label { display: flex; align-items: start; gap: .55rem; padding: .35rem 0; }
+.draft-checks input { margin-top: .35rem; accent-color: var(--purple); }
+.writing-draft summary { color: var(--purple-dark); cursor: pointer; font-weight: 700; }
+.writing-draft details p { margin-top: .6rem; white-space: pre-line; }
+.language-source { color: var(--muted); font-size: .92rem; margin-top: 1.4rem; }
+@media (max-width: 39rem) {
+  .language-art { position: relative; right: auto; width: calc(100% - 5.75rem); height: 10.5rem; }
+  .language-art::before { width: 62%; }
+}
