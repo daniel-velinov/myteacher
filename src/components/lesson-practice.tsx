@@ -172,7 +172,7 @@ export function LessonPractice({ lessonId, nextUrl, catalogUrl, subject, art, ge
   const explanationButton = (
     <button type="button" className="button secondary explanation-toggle" aria-expanded={explanationOpen} aria-controls={explanationId} onClick={() => setExplanationOpen((open) => !open)}>
       <span className="explanation-icon" aria-hidden="true">?</span>
-      {explanationOpen ? "Скрий обяснението" : "Виж обяснението"}
+      {explanationOpen ? "Скрий помощта" : "Помогни ми!"}
     </button>
   );
   const explanation = (
