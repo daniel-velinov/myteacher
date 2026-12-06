@@ -1,6 +1,5 @@
-import type { GameTheme } from "./catalog.ts";
-
 export const roundLength = 6;
+export type MissionTheme = "orbit" | "garden";
 
 export interface Puzzle {
   prompt: string;
@@ -71,7 +70,7 @@ function arithmetic(round: number, index: number): Puzzle {
   return { prompt: "Коя планета има верния отговор?", clue: `${clue} = ?`, options: [answer, String(value + 1), String(value - 2)], answer, solution: `${clue} = ${answer}` };
 }
 
-export function puzzleFor(theme: Exclude<GameTheme, "beach">, round: number, index: number): Puzzle {
+export function puzzleFor(theme: MissionTheme, round: number, index: number): Puzzle {
   let puzzle: Puzzle;
   if (theme === "garden") {
     const [clue, prompt, answer, ...alternatives] = garden[(round * roundLength + index) % garden.length];

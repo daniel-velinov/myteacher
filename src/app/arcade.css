@@ -30,7 +30,8 @@
 .theme-orbit { --game-color: #572bc0; --game-dark: #382075; --game-tint: #eadeff; --game-border: #d9c8fb; }
 .theme-garden { --game-color: #236449; --game-dark: #1d513d; --game-tint: #daf6e7; --game-border: #b7e7cf; }
 .theme-beach { --game-color: #126884; --game-dark: #14576c; --game-tint: #ddf5fc; --game-border: #b5e5f4; }
-.arcade-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.05rem; list-style: none; padding: 0; margin: 1.05rem 0 0; }
+.theme-clock { --game-color: #875116; --game-dark: #663b14; --game-tint: #fff3d4; --game-border: #eed59d; }
+.arcade-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.05rem; list-style: none; padding: 0; margin: 1.05rem 0 0; }
 .arcade-tile { background: #fff; border: 1px solid var(--game-border); border-radius: 1.35rem; box-shadow: 0 .35rem 1.1rem #3020500e; transition: transform .18s ease, box-shadow .18s ease; }
 .arcade-tile:hover { transform: translateY(-.22rem); box-shadow: 0 .65rem 1.3rem #3020501e; }
 .arcade-tile > a { display: flex; height: 100%; flex-direction: column; border-radius: inherit; text-decoration: none; }
@@ -69,6 +70,30 @@
 .beach-art .art-extra { font-size: 1.22rem; left: 24%; bottom: 18%; z-index: 1; }
 .beach-art .art-spark { right: auto; left: 24%; top: 18%; }
 .beach-art .art-spark.second-spark { left: auto; right: 20%; top: 57%; }
+.clock-art { background: radial-gradient(ellipse at 75% 16%, #fff8df 0%, transparent 57%), #ffe0a2; color: #875116; }
+.clock-art .art-clock {
+  width: 5.85rem;
+  aspect-ratio: 1;
+  border: .28rem solid #b86e26;
+  border-radius: 50%;
+  background: radial-gradient(circle, #834b24 .19rem, transparent .21rem), #fff9e8;
+  box-shadow: inset 0 0 0 .22rem #f0cc86;
+  filter: drop-shadow(0 .22rem .15rem #77401734);
+  --art-turn: -9deg;
+}
+.art-clock::before, .art-clock::after {
+  position: absolute;
+  content: "";
+  bottom: 50%;
+  left: 50%;
+  width: .22rem;
+  height: 33%;
+  border-radius: 1rem;
+  background: #126967;
+  transform: translateX(-50%) rotate(54deg);
+  transform-origin: bottom center;
+}
+.art-clock::after { height: 25%; background: #875116; transform: translateX(-50%) rotate(-63deg); }
 
 .game-page { max-width: 56rem; margin-inline: auto; }
 .game-header { margin: .7rem 0 1.1rem; }
@@ -89,6 +114,7 @@
 @keyframes game-arrival { from { opacity: .3; transform: translateY(.9rem) rotate(0) scale(.83); } to { opacity: 1; transform: rotate(var(--art-turn)); } }
 @media (max-width: 53rem) {
   .arcade-hero { min-height: 18rem; }
+  .arcade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .arcade-tile-body { padding-inline: .85rem; }
 }
 @media (max-width: 40rem) {
@@ -179,6 +205,56 @@
 .memory-results { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .6rem; }
 .memory-results .actions { margin-top: 0; }
 .memory-results .exercise-owl { width: clamp(5.5rem, 14vw, 8rem); }
+
+.clock-header, .clock-task, .clock-finish { padding: clamp(1rem, 3vw, 1.5rem); }
+.clock-header { background: var(--game-tint); color: var(--game-dark); }
+.clock-header h2 { margin-block: .3rem; }
+.clock-header h2:focus { outline: none; }
+.clock-progress { font-size: .9rem; font-weight: 780; }
+.clock-target { display: inline-block; font-variant-numeric: tabular-nums; }
+.clock-task .choice-face { pointer-events: none; }
+.clock-stage {
+  display: grid;
+  place-items: center;
+  padding: clamp(.85rem, 3vw, 1.45rem);
+  border: 1px solid #efdeb6;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 20%, #fff8df, transparent 70%), #f9edd3;
+  margin-bottom: 1rem;
+}
+.clock-face {
+  --clock-hour: #80501e;
+  --clock-minute: #176f70;
+  position: relative;
+  width: min(100%, 16rem);
+  aspect-ratio: 1;
+  border: clamp(.32rem, 1vw, .65rem) solid #ba7d3e;
+  border-radius: 50%;
+  background: #fffcf2;
+  box-shadow: inset 0 0 0 .18rem #f7e0b0, 0 .3rem .6rem #69411830;
+  color: #38281b;
+}
+.clock-face-editable { touch-action: none; user-select: none; cursor: crosshair; }
+.clock-tick { position: absolute; inset: 0 49.7%; pointer-events: none; }
+.clock-tick::before { content: ""; position: absolute; inset: 3% 0 auto; height: 2%; background: #b49870; border-radius: 1rem; }
+.clock-tick-major::before { inset-inline: -50%; height: 4%; background: #755334; }
+.clock-number { position: absolute; transform: translate(-50%, -50%); font-size: clamp(.8rem, 4vw, 1.28rem); font-weight: 820; pointer-events: none; }
+.clock-hand { position: absolute; left: 50%; bottom: 50%; width: 14%; transform-origin: center bottom; }
+.clock-hand::before { content: ""; position: absolute; inset: 0 36%; border-radius: 1rem; background: var(--hand-color); }
+.clock-hand-hour { --hand-color: var(--clock-hour); height: 25%; }
+.clock-hand-minute { --hand-color: var(--clock-minute); height: 33%; }
+.clock-hand-minute::before { inset-inline: 40%; }
+.clock-face-editable .clock-hand { cursor: grab; }
+.clock-face-editable .clock-hand:active { cursor: grabbing; }
+.clock-hand[data-active="true"]::before { box-shadow: 0 0 0 .14rem #fff, 0 0 0 .25rem var(--hand-color); }
+.clock-pin { position: absolute; left: 50%; top: 50%; width: 5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #52391f; pointer-events: none; }
+.clock-hand-controls, .clock-finish { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.clock-hand-controls .button { min-height: 2.75rem; background: #faf8f3; color: var(--hand-color); border-color: #e5dfd1; font-size: .92rem; }
+.clock-hand-controls .button[aria-pressed="true"] { background: #fff; border-color: var(--hand-color); box-shadow: inset 0 0 0 1px var(--hand-color); }
+.clock-control-hour { --hand-color: #80501e; }
+.clock-control-minute { --hand-color: #176f70; }
+.clock-task-footer { scroll-margin-block: .8rem; }
+.clock-finish .actions { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .arcade-tile, .steered-rocket, .rocket-planet, .memory-shell { transition: none; }

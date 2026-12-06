@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { GameTheme } from "@/games/catalog";
-import { puzzleFor, roundLength, type Puzzle } from "@/games/rounds";
+import { puzzleFor, roundLength, type MissionTheme, type Puzzle } from "@/games/rounds";
 import { BeachMemory } from "./beach-memory";
 import { DragPreview } from "./card-board";
+import { ClockGame } from "./clock-game";
 import { Expression } from "./expression";
 import { GameArt } from "./game-art";
 import { useBoardDrag } from "./use-board-drag";
@@ -79,10 +80,12 @@ const themes = {
 };
 
 export function ArcadeGame({ theme }: { theme: GameTheme }) {
-  return theme === "beach" ? <BeachMemory /> : <MissionGame theme={theme} />;
+  if (theme === "beach") return <BeachMemory />;
+  if (theme === "clock") return <ClockGame />;
+  return <MissionGame theme={theme} />;
 }
 
-function MissionGame({ theme }: { theme: Exclude<GameTheme, "beach"> }) {
+function MissionGame({ theme }: { theme: MissionTheme }) {
   const [round, setRound] = useState(0);
   const [index, setIndex] = useState(0);
   const [selection, setSelection] = useState<string | null>(null);
