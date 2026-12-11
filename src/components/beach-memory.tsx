@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { beachCards, beachPairCount } from "@/games/rounds";
 import { ExerciseOwl } from "./exercise-owl";
 import { useExerciseSound } from "./use-exercise-sound";
+import { useGameSession } from "./use-game-session";
+
+type BeachSession = { round: number; open: string[]; matched: number[]; status: string };
+const initial: BeachSession = { round: 0, open: [], matched: [], status: "" };
 
 export function BeachMemory() {
   const playSound = useExerciseSound();
-  const [round, setRound] = useState(0);
-  const [open, setOpen] = useState<string[]>([]);
-  const [matched, setMatched] = useState<number[]>([]);
-  const [status, setStatus] = useState("");
+  const [{ round, open, matched, status }, save] = useGameSession("beach", initial, ({ matched }) => matched.length);
   const heading = useRef<HTMLHeadingElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const replayButton = useRef<HTMLButtonElement>(null);
@@ -20,7 +21,7 @@ export function BeachMemory() {
 
   useEffect(() => {
     if (open.length !== 2) return;
-    const timeout = window.setTimeout(() => setOpen([]), 1250);
+    const timeout = window.setTimeout(() => save(({ open: current }) => current.length === 2 ? { open: [] } : {}), 1250);
     return () => window.clearTimeout(timeout);
   }, [open]);
 
@@ -37,17 +38,13 @@ export function BeachMemory() {
     if (open.includes(card.id) || open.length === 2 || matched.includes(card.pair)) return;
     const first = cards.find(({ id }) => id === open[0]);
     if (!first) {
-      setOpen([card.id]);
-      setStatus("");
+      save({ open: [card.id], status: "" });
     } else if (first.pair === card.pair) {
       const nextMatched = [...matched, card.pair];
-      setMatched(nextMatched);
-      setOpen([]);
-      setStatus(`A match! ${card.word}.`);
+      save({ matched: nextMatched, open: [], status: `A match! ${card.word}.` });
       if (nextMatched.length === beachPairCount) playSound("correct");
     } else {
-      setOpen([...open, card.id]);
-      setStatus("The shells will close. Try another pair.");
+      save({ open: [...open, card.id], status: "The shells will close. Try another pair." });
     }
   }
 
@@ -76,12 +73,7 @@ export function BeachMemory() {
         {complete && (
           <div className="memory-results" ref={results}>
             <div className="actions">
-              <button type="button" className="button game-primary" ref={replayButton} aria-describedby="memory-title" onClick={() => {
-                setRound(round + 1);
-                setMatched([]);
-                setOpen([]);
-                setStatus("");
-              }}>Play again</button>
+              <button type="button" className="button game-primary" ref={replayButton} aria-describedby="memory-title" onClick={() => save({ ...initial, round: round + 1 })}>Play again</button>
               <Link href="/#games-heading" className="button secondary" lang="bg">Към игрите</Link>
             </div>
             <ExerciseOwl reaction="correct" />

@@ -365,3 +365,12 @@ progress::-moz-progress-bar { background: #8460de; border-radius: 1rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; }
 }
+
+.tile-footer { margin-top: auto; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; }
+.tile-progress { flex: 1 1 5.3rem; display: grid; gap: .2rem; color: var(--game-dark, var(--purple-dark)); font-size: .79rem; font-weight: 780; }
+.tile-progress progress { display: block; width: 100%; height: .55rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--game-tint, #ede5fc); color: var(--game-color, var(--purple)); accent-color: var(--game-color, var(--purple)); }
+.tile-progress progress::-webkit-progress-bar { background: var(--game-tint, #ede5fc); }
+.tile-progress progress::-webkit-progress-value { background: var(--game-color, var(--purple)); border-radius: 1rem; }
+.tile-progress progress::-moz-progress-bar { background: var(--game-color, var(--purple)); border-radius: 1rem; }
+.tile-cta { display: inline-flex; align-items: center; gap: .45rem; color: var(--game-dark, var(--purple-dark)); background: var(--game-tint, #ede5fc); padding: .48rem .8rem; border-radius: .65rem; font-weight: 800; }
+.tile-cta span { font-size: .8rem; }

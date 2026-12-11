@@ -13,7 +13,7 @@ export type BulgarianSkill =
   | "noun" | "proper" | "noun-gender" | "noun-number" | "diminutive" | "noun-spelling" | "adjective" | "adjective-gender"
   | "adjective-number" | "agreement" | "adjective-spelling" | "dictionary" | "meaning" | "phrase" | "sentence" | "statement"
   | "question" | "ask" | "word-order" | "text" | "read-write" | "speak-listen" | "communication" | "card" | "polite"
-  | "retell" | "pictures" | "object" | "beginning" | "animal" | "familiar" | "plant" | "message" | "similar";
+  | "retell" | "retell-details" | "pictures" | "object" | "beginning" | "animal" | "familiar" | "plant" | "message" | "similar";
 
 type Row = readonly [page: number, title: string, ...skills: BulgarianSkill[]];
 
@@ -61,18 +61,18 @@ const rows: readonly Row[] = [
   [76, "Употреба на части на речта · преговор", "sort-parts", "agreement", "verb-number", "proper", "noun-number"],
   [78, "Изречение · преговор", "statement", "question", "sentence", "ask", "word-order"],
   [80, "Текст · преговор", "text"],
-  [82, "Входяща самопроверка", "alphabet", "sounds", "syllables", "sentence"],
-  [83, "Звукове и букви · самопроверка", "stress", "vowels", "letters", "voicing", "vowel-spelling"],
-  [84, "Части на речта · самопроверка", "sort-parts", "noun", "proper", "verb", "adjective", "agreement"],
-  [85, "Изходяща самопроверка", "vowel-spelling", "verb-spelling", "agreement", "noun-spelling", "question", "text"],
-  [86, "Какво научих във 2. клас", "text", "dictionary", "agreement", "word-order", "final-consonant"],
+  [82, "Входяща самопроверка", "sounds", "syllables", "vowel-spelling", "letters", "meaning", "sentence"],
+  [83, "Звукове и букви · самопроверка", "vowels", "vowel-spelling", "voicing", "middle-consonant", "final-consonant", "syllables", "unstressed-words", "letters"],
+  [84, "Части на речта · самопроверка", "sort-parts", "verb-spelling", "proper", "verb-number", "adjective-gender", "agreement", "meaning"],
+  [85, "Изходяща самопроверка", "sort-parts", "verb-number", "agreement", "verb-spelling", "final-consonant", "noun-spelling", "statement", "question", "sentence"],
+  [86, "Какво научих за българския език във 2. клас", "sounds", "sort-parts", "statement", "question", "text"],
   ...pair(88, "Чета и пиша", "read-write"),
   ...pair(90, "Говоря и слушам", "speak-listen"),
   ...pair(92, "Общувам", "communication"),
   ...pair(94, "Пиша поздравителна картичка", "card"),
   ...pair(96, "Разговарям учтиво", "polite"),
   [98, "Преразказ · по реда на случката", "retell"],
-  [99, "Преразказ · важните подробности", "retell"],
+  [99, "Преразказ · епизоди и последователност", "retell", "retell-details"],
   [100, "Разказ по поредица от картини", "pictures"],
   [101, "Разказ по картини · упражнение", "pictures"],
   ...pair(102, "Описвам предмет", "object"),
@@ -81,8 +81,8 @@ const rows: readonly Row[] = [
   ...pair(108, "Приказка с познат герой", "familiar"),
   ...pair(110, "Описвам растение", "plant"),
   ...pair(112, "Пиша съобщение", "message"),
-  [114, "Преразказ · от началото до края", "retell"],
-  [115, "Преразказ · самостоятелна тренировка", "retell"],
+  [114, "Преразказ · вярност към текста", "retell-details", "retell"],
+  [115, "Преразказ · епизоди и пропуски", "retell-details", "retell"],
   ...pair(116, "Приказка по подобие на друга", "similar"),
 ];
 

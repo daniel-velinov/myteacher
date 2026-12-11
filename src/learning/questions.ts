@@ -3,6 +3,7 @@ export type Shape = "triangle" | "square" | "rectangle" | "circle" | "segment";
 export type Visual =
   | { kind: "shape"; shape: Shape }
   | { kind: "groups"; groups: number; size: number }
+  | { kind: "clock"; hour: number; minute: number }
   | { kind: "grid"; width: number; height: number };
 
 export type LessonArt = "object" | "quality" | "action" | "letters" | "story" | "numbers";

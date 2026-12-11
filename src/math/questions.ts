@@ -5,9 +5,8 @@ import type { MathQuestion as Question, Shape } from "../learning/questions.ts";
 type Practice = { guide: string; make: (variant: number) => Question };
 type Operation = "+" | "−" | "×" | ":";
 
-function number(answer: number, prompt: string, hint: string, explanation: string, display?: string, distractors: number[] = []): Question {
+function number(answer: number, prompt: string, hint: string, explanation: string, display?: string, distractors: number[] = [], ceiling = Math.max(100, answer)): Question {
   const gap = answer >= 10 && answer % 10 === 0 ? 10 : answer >= 20 ? 6 : answer >= 10 ? 3 : 2;
-  const ceiling = Math.max(100, answer);
   const options = [answer];
   for (const candidate of [...distractors, ...[-1, 2, 1, -2, 3, -3].map((offset) => answer + offset * gap)]) {
     if (Number.isInteger(candidate) && candidate >= 0 && candidate <= ceiling &&
@@ -16,7 +15,9 @@ function number(answer: number, prompt: string, hint: string, explanation: strin
       if (options.length === 3) break;
     }
   }
-  return { kind: "number", answer, options, prompt, hint, explanation, ...(display === undefined ? {} : { display }) };
+  const validOptions = options.length === 3 ? options : [answer, ...[-1, 1, -2, 2].map((offset) => answer + offset * gap)
+    .filter((candidate) => candidate >= 0 && candidate <= ceiling).slice(0, 2)];
+  return { kind: "number", answer, options: validOptions, prompt, hint, explanation, ...(display === undefined ? {} : { display }) };
 }
 
 function choice(answer: string, options: string[], prompt: string, hint: string, explanation: string, variant: number, display?: string): Extract<Question, { kind: "choice" }> {
@@ -42,10 +43,10 @@ function operationDistractors(a: number, op: Operation, b: number, answer: numbe
   }
 }
 
-function calc(a: number, op: Operation, b: number, hint: string, steps?: string): Question {
+function calc(a: number, op: Operation, b: number, hint: string, steps?: string, ceiling?: number): Question {
   const expression = `${a} ${op} ${b}`;
   const answer = result(a, op, b);
-  return number(answer, "Пресметни.", hint, steps ?? `${expression} = ${answer}`, `${expression} = ?`, operationDistractors(a, op, b, answer));
+  return number(answer, "Пресметни.", hint, steps ?? `${expression} = ${answer}`, `${expression} = ?`, operationDistractors(a, op, b, answer), ceiling);
 }
 
 function expression(text: string, answer: number, hint: string, steps: string): Question {
@@ -58,12 +59,11 @@ const noCarryHint = "Сметни отделно десетиците и еди�
 const groupsHint = "Преброй групите и виж колко има във всяка.";
 const perimeterHint = "За обиколката събери дължините на всички страни.";
 
-function additive(n: number, a: number, b: number, hint: string): Question {
+function additive(n: number, a: number, b: number, hint: string, ceiling?: number): Question {
   const total = a + b;
   const mode = n % 3;
-  if (mode === 0) return calc(a, "+", b, hint);
-  if (mode === 1) return calc(total, "−", b, hint);
-  return calc(total, "−", a, hint);
+  if (mode === 0) return calc(a, "+", b, hint, undefined, ceiling);
+  return calc(total, "−", mode === 1 ? b : a, hint, undefined, ceiling);
 }
 
 function tenBridge(n: number, exact: boolean): Question {
@@ -74,7 +74,8 @@ function tenBridge(n: number, exact: boolean): Question {
   const rest = 1 + n % (u - 1);
   const a = gap + rest;
   const bridge = `Стигни първо до ${(t + 1) * 10}.`;
-  if (exact) return additive(n, base, gap, bridge);
+  if (exact) return n % 2 === 0 ? calc(base, "+", gap, `Допълни ${u} единици до 10.`)
+    : calc(base + gap, "−", gap, "Размени една десетица за 10 единици.");
   if (n % 2 === 0) {
     return calc(base, "+", a, bridge, `${base} + ${gap} = ${base + gap}. После прибави още ${rest} и получаваш ${base + a}.`);
   }
@@ -91,8 +92,8 @@ function shapeTask(n: number): Question {
   const answer = shapeNames[shape];
   const hints = {
     triangle: "Преброй страните. Търси фигура с три страни.",
-    square: "Фигурата има четири еднакво дълги страни и четири прави ъгъла.",
-    rectangle: "Фигурата има четири прави ъгъла, две дълги и две къси страни.",
+    square: "Фигурата има четири еднакво дълги страни.",
+    rectangle: "На чертежа две срещуположни страни са по-дълги от другите две.",
     circle: "Фигурата е кръгла и няма върхове.",
     segment: "Фигурата е права линия между две крайни точки.",
   };
@@ -102,9 +103,100 @@ function shapeTask(n: number): Question {
   };
 }
 
-function word(prompt: string, a: number, op: Operation, b: number, hint: string, unit: string): Question {
+function word(prompt: string, a: number, op: Operation, b: number, hint: string, unit: string, ceiling?: number): Question {
   const answer = result(a, op, b);
-  return number(answer, prompt, hint, `${a} ${op} ${b} = ${answer} ${unit}`, undefined, operationDistractors(a, op, b, answer));
+  return number(answer, prompt, hint, `${a} ${op} ${b} = ${answer} ${unit}`.trimEnd(), undefined, operationDistractors(a, op, b, answer), ceiling);
+}
+
+type TwoStepStory = {
+  prompt: (a: number, b: number, c: number) => string;
+  hint: string;
+  unit: string;
+};
+
+const remainingStories: TwoStepStory[] = [
+  {
+    prompt: (a, b, c) => `Ива имала ${a} евроцента. Купила гума за ${b} евроцента и острилка за ${c} евроцента. Колко евроцента са ѝ останали?`,
+    hint: "Намери първо общата цена на гумата и острилката.",
+    unit: "евроцента",
+  },
+  {
+    prompt: (a, b, c) => `В читалището подготвили ${a} покани. Раздали ${b} на ученици и ${c} на родители. Колко покани са останали?`,
+    hint: "Намери първо колко покани са раздали общо.",
+    unit: "покани",
+  },
+  {
+    prompt: (a, b, c) => `Петър имал ${a} евроцента. На училищния базар дал ${b} евроцента за картичка и ${c} евроцента за книгоразделител. Колко евроцента са му останали?`,
+    hint: "Намери първо колко е платил за двете покупки.",
+    unit: "евроцента",
+  },
+  {
+    prompt: (a, b, c) => `В библиотеката пристигнали ${a} нови книги. Сложили ${b} на първия рафт и ${c} на втория. Колко книги още не са подредени?`,
+    hint: "Намери първо общия брой книги на двата рафта.",
+    unit: "книги",
+  },
+  {
+    prompt: (a, b, c) => `Децата набрали ${a} ябълки. Сложили ${b} в една кошница и ${c} в друга. Колко ябълки са останали извън кошниците?`,
+    hint: "Намери първо колко ябълки има в двете кошници.",
+    unit: "ябълки",
+  },
+];
+
+const comparisonStories: TwoStepStory[] = [
+  {
+    prompt: (a, b, c) => `Лора направила ${a} картички. Ники направил с ${b} по-малко от Лора, а Ема — с ${c} повече от Ники. Колко картички е направила Ема?`,
+    hint: "Намери първо колко картички е направил Ники.",
+    unit: "картички",
+  },
+  {
+    prompt: (a, b, c) => `В градината цъфнали ${a} жълти лалета. Белите са с ${b} по-малко от жълтите, а червените — с ${c} повече от белите. Колко са червените лалета?`,
+    hint: "Намери първо броя на белите лалета.",
+    unit: "лалета",
+  },
+  {
+    prompt: (a, b, c) => `В първата кутия има ${a} молива. Във втората има с ${b} по-малко, отколкото в първата, а в третата — с ${c} повече, отколкото във втората. Колко молива има в третата кутия?`,
+    hint: "Намери първо колко молива има във втората кутия.",
+    unit: "молива",
+  },
+  {
+    prompt: (a, b, c) => `В понеделник Мила прочела ${a} страници. Във вторник прочела с ${b} по-малко, отколкото в понеделник, а в сряда — с ${c} повече, отколкото във вторник. Колко страници е прочела в сряда?`,
+    hint: "Намери първо колко страници е прочела във вторник.",
+    unit: "страници",
+  },
+  {
+    prompt: (a, b, c) => `За училищната изложба първият клас подготвил ${a} рисунки. Вторият клас подготвил с ${b} по-малко от първия, а третият — с ${c} повече от втория. Колко рисунки е подготвил третият клас?`,
+    hint: "Намери първо броя на рисунките на втория клас.",
+    unit: "рисунки",
+  },
+];
+
+function twoStepWord(n: number): Question {
+  const storyIndex = Math.floor(n / 2);
+  if (n % 2 === 0) {
+    const story = remainingStories[storyIndex % remainingStories.length];
+    const a = 60 + 10 * (Math.floor(n / 10) % 4);
+    const b = 10 + 10 * (storyIndex % 3);
+    const c = 10 + 10 * (Math.floor(storyIndex / 3) % 2);
+    const total = b + c;
+    return number(a - total, story.prompt(a, b, c), story.hint,
+      `${b} + ${c} = ${total}. След това ${a} − ${total} = ${a - total} ${story.unit}.`);
+  }
+  const story = comparisonStories[storyIndex % comparisonStories.length];
+  const a = 23 + 10 * (Math.floor(n / 10) % 4) + storyIndex % 4;
+  const b = 10 + storyIndex % 3;
+  const c = 12 + Math.floor(storyIndex / 2) % 2;
+  const smaller = a - b;
+  return number(smaller + c, story.prompt(a, b, c), story.hint,
+    `${a} − ${b} = ${smaller}. След това ${smaller} + ${c} = ${smaller + c} ${story.unit}.`);
+}
+
+const timesGuide = "„Пъти повече“ означава да умножим, а „пъти по-малко“ — да разделим.";
+
+function timesTask(n: number, factor: number) {
+  const count = 2 + Math.floor(n / 2) % 8;
+  return n % 2 === 0
+    ? word(`Мила има ${count} картички, а Дара има ${factor} пъти повече. Колко картички има Дара?`, count, "×", factor, "За „пъти повече“ умножи.", "картички")
+    : word(`Дара има ${count * factor} картички, а Мила има ${factor} пъти по-малко. Колко картички има Мила?`, count * factor, ":", factor, "За „пъти по-малко“ раздели.", "картички");
 }
 
 function groupsTask(n: number, showProduct: boolean, fixedSize?: number): Question {
@@ -114,6 +206,18 @@ function groupsTask(n: number, showProduct: boolean, fixedSize?: number): Questi
   const explanation = showProduct ? `${groups} × ${size} = ${groups * size}` : `${repeated} = ${groups * size}`;
   return {
     ...number(groups * size, "Колко са точките общо?", groupsHint, explanation, `${groups} групи по ${size}`),
+    visual: { kind: "groups", groups, size },
+  };
+}
+
+function repeatedSumTask(n: number, fixedSize?: number): Question {
+  const groups = 2 + n % 4;
+  const size = fixedSize ?? (2 + Math.floor(n / 4) % 4);
+  const sum = (count: number, value: number) => Array(count).fill(value).join(" + ");
+  const answer = sum(groups, size);
+  return {
+    ...choice(answer, [answer, sum(groups + 1, size), sum(groups, size + 1)], "Кой сбор показва точките във всички групи?",
+      "Всяка група дава по едно събираемо.", `${answer} = ${groups * size}`, n),
     visual: { kind: "groups", groups, size },
   };
 }
@@ -133,18 +237,18 @@ function tablePractice(op: "mul" | "div", factor: number): Practice {
   };
 }
 
-const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practice> = {
+const practice: Record<Exclude<Skill, `${"mul" | "div" | "times"}-${number}`>, Practice> = {
   count: {
     guide: "При броене напред прибавяме едно. При броене назад изваждаме едно.",
     make(n) {
       const step = n % 2 === 0 ? 1 : -1;
       const start = step === 1 ? Math.floor(n / 2) % 19 : 2 + Math.floor(n / 2) % 19;
-      return number(start + 2 * step, "Кое число липсва?", step === 1 ? "Брой по едно напред." : "Брой по едно назад.", `Редицата е ${start}, ${start + step}, ${start + 2 * step}.`, `${start}, ${start + step}, ?`);
+      return number(start + 2 * step, "Кое число липсва?", step === 1 ? "Брой по едно напред." : "Брой по едно назад.", `Редицата е ${start}, ${start + step}, ${start + 2 * step}.`, `${start}, ${start + step}, ?`, [], 20);
     },
   },
   small: {
     guide: "Когато събираме добавяме, а когато изваждаме отнемаме. Ако е по-лесно, сметни първо до 10.",
-    make: (n) => additive(n, 3 + n % 8, 2 + (n * 3) % 8, "Започни от по-голямото число при събиране. При изваждане преброй назад."),
+    make: (n) => additive(n, 3 + n % 8, 2 + (n * 3) % 8, "Започни от по-голямото число при събиране. При изваждане преброй назад.", 20),
   },
   tens: {
     guide: "Десет единици правят една десетица. Събираме и изваждаме десетици така, както броим отделни предмети.",
@@ -156,8 +260,8 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
       const a = 7 + n % 6;
       const b = 2 + n % 7;
       return n % 2 === 0
-        ? word(`На чина има ${a} стикера. Яна слага още ${b}. Колко са сега?`, a, "+", b, "Прибави новите стикери към първите.", "стикера")
-        : word(`Калоян има ${a} стикера и подарява ${b}. Колко му остават?`, a, "−", b, "Махни подарените стикери от общия брой.", "стикера");
+        ? word(`На чина има ${a} стикера. Яна слага още ${b}. Колко са сега?`, a, "+", b, "Прибави новите стикери към първите.", "стикера", 20)
+        : word(`Калоян има ${a} стикера и подарява ${b}. Колко му остават?`, a, "−", b, "Махни подарените стикери от общия брой.", "стикера", 20);
     },
   },
   shapes: { guide: "Разпознавай фигурите по страните и върховете. Отсечката има две крайни точки.", make: shapeTask },
@@ -165,16 +269,19 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
     guide: "Мерим маса в килограми, дължина в сантиметри и време в часове. Плащаме с евро и евроцентове.",
     make(n) {
       const examples = [
-        ["масата на раница", "кг"], ["дължината на молив", "см"], ["колко трае една разходка", "час"],
-        ["цената на книга от 8 …", "евро"], ["цената на копче от 20 …", "евроцента"],
+        ["Коя единица подхожда за масата на раница?", "кг"], ["Коя единица подхожда за дължината на молив?", "см"],
+        ["Коя единица подхожда за продължителността на една разходка?", "час"],
+        ["На етикета на книга пише 8 €. В каква единица е цената?", "евро"],
+        ["На етикета на копче пише 20 е.ц. В каква единица е цената?", "евроцента"],
       ];
-      const [item, answer] = examples[n % examples.length];
-      return choice(answer, ["кг", "см", "час", "евро", "евроцента"], `Коя единица подхожда за ${item}?`, "Помисли дали мериш маса, дължина, време или цена.", `Подходящата единица е „${answer}“.`, n);
+      const [prompt, answer] = examples[n % examples.length];
+      return choice(answer, ["кг", "см", "час", "евро", "евроцента"], prompt, "Помисли дали мериш маса, дължина, време или цена.", `Подходящата единица е „${answer}“.`, n);
     },
   },
   place: {
     guide: "Цифрата отляво в двуцифрено число показва десетиците, а тази отдясно показва единиците. Десет десетици образуват една стотица.",
     make(n) {
+      if (n % 5 === 0) return number(100, "Кое число има 10 десетици?", "Всяка десетица има 10 единици.", "10 десетици образуват една стотица: 100.");
       const tens = 2 + n % 8;
       const units = (n * 3 + 2) % 10;
       const value = tens * 10 + units;
@@ -182,11 +289,12 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
     },
   },
   read: {
-    guide: "За да прочетеш двуцифрено число с повече от две десетици, назови десетиците, после единиците.",
+    guide: "При числа от 21 до 99 първо назоваваме десетиците, после единиците. След 99 идва сто.",
     make(n) {
+      if (n % 7 === 0) return number(100, "Напиши с цифри „сто“.", "Десет десетици образуват една стотица.", "Сто се записва 100.");
       const a = 2 + n % 8;
-      const b = 1 + (n * 3) % 9;
-      const name = `${tensNames[a]} и ${digitNames[b]}`;
+      const b = (n * 3) % 10;
+      const name = b === 0 ? tensNames[a] : `${tensNames[a]} и ${digitNames[b]}`;
       return number(10 * a + b, `Напиши с цифри „${name}“.`, "Коя част показва десетиците?", `${name} = ${10 * a + b}`);
     },
   },
@@ -341,12 +449,7 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
   },
   "word-two": {
     guide: "Раздели задачата на две стъпки. Запитай се кое число ти трябва, преди да можеш да отговориш.",
-    make(n) {
-      const a = 22 + n % 3;
-      const b = 11 + n % 2;
-      const c = 10 + n % 3;
-      return number(a + b - c, `В клуба имало ${a} листа. Донесли още ${b} и използвали ${c}. Колко листа са останали?`, "Намери първо всички листове след доставката.", `${a} + ${b} = ${a + b}. След това ${a + b} − ${c} = ${a + b - c} листа.`);
-    },
+    make: twoStepWord,
   },
   "make-ten": { guide: "Допълни единиците до 10, за да стигнеш до следващата десетица. При изваждане можеш да извървиш същия път обратно.", make: (n) => tenBridge(n, true) },
   "cross-units": { guide: "Раздели малкото число на две части. С първата стигни до десетицата, а с втората продължи.", make: (n) => tenBridge(n, false) },
@@ -418,8 +521,19 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
   },
   groups: { guide: "Равните групи съдържат еднакъв брой предмети. За общия брой можеш да броиш по групи.", make: (n) => groupsTask(n, false) },
   "groups-two": { guide: "Във всяка група има по две точки. Прибавяй по 2 за всяка група.", make: (n) => groupsTask(n, false, 2) },
-  "repeat-add": { guide: "Когато събираш едно и също число няколко пъти, то показва размера на всяка група.", make: (n) => groupsTask(n, false) },
-  "repeat-add-two": { guide: "Ако имаш групи по две, събери толкова двойки, колкото са групите.", make: (n) => groupsTask(n, false, 2) },
+  "repeat-add": { guide: "Когато събираш едно и също число няколко пъти, то показва размера на всяка група.", make: repeatedSumTask },
+  "repeat-add-two": { guide: "Ако имаш групи по две, събери толкова двойки, колкото са групите.", make: (n) => repeatedSumTask(n, 2) },
+  "repeat-to-product": {
+    guide: "Сбор от равни събираеми записваме като произведение. Първият множител е броят на събираемите, а вторият е числото, което се повтаря.",
+    make(n) {
+      const groups = 2 + n % 4;
+      const size = 2 + Math.floor(n / 4) % 4;
+      const answer = `${groups} × ${size}`;
+      const sum = Array(groups).fill(size).join(" + ");
+      return choice(answer, [answer, `${groups + 1} × ${size}`, `${groups} × ${size + 1}`], "Запиши сбора като произведение.",
+        "Преброй колко пъти се повтаря събираемото.", `${sum} = ${answer} = ${groups * size}`, n, sum);
+    },
+  },
   product: { guide: "Числата, които умножаваме, са множители. Резултатът се нарича произведение.", make: (n) => groupsTask(n, true) },
   "commute-mul": {
     guide: "Ако размениш местата на множителите, произведението остава същото.",
@@ -432,43 +546,44 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
   day: {
     guide: "Едно денонощие има 24 часа. Часовете след обяд можем да записваме от 13 до 23 часа.",
     make(n) {
-      const a = 1 + n % 11;
-      if (n % 2 === 0) return number(a + 12, `Как записваме ${a} ч. следобед или вечер по 24-часовия часовник?`, "Към часа след обяд прибави 12.", `12 + ${a} = ${a + 12} ч.`);
-      const b = 1 + n % 6;
-      return number(b, `Колко часа има от ${24 - b}:00 до полунощ?`, "Полунощ е краят на 24-ия час.", `24 − ${24 - b} = ${b} ч.`);
+      const hour = 1 + n % 11;
+      if (n % 3 === 0) return number(24, "Колко часа има едно денонощие?", "Денонощието включва и деня, и нощта.", "1 денонощие = 24 часа.");
+      return { ...number(hour + 12, "Часовникът показва час след обяд или вечер. Как ще го запишеш по 24-часовия часовник?",
+        "Прочети късата стрелка, после прибави 12.", `12 + ${hour} = ${hour + 12} ч.`, undefined, [hour]),
+        visual: { kind: "clock", hour, minute: 0 } };
     },
   },
   minute: {
-    guide: "Един час има 60 минути. Половин час има 30 минути, а четвърт час има 15 минути.",
+    guide: "Един час има 60 минути. Късата стрелка показва часа, а дългата — минутите. Между две съседни числа на циферблата има 5 минути.",
     make(n) {
-      const duration = [
-        ["един час", 60],
-        ["половин час", 30],
-        ["четвърт час", 15],
-      ] as const;
-      if (n % 2 === 0) {
-        const [label, value] = duration[n % 3];
-        return number(value, `Колко минути има в ${label}?`, "Един час има 60 минути. Колко от него ти трябва?", `${label} = ${value} мин`);
-      }
-      const b = 10 + n % 28;
-      return number(60 - b, `Тръгваш в 9:${b}. Колко минути остават до 10:00?`, "До пълния час трябва да стигнеш 60 минути.", `60 − ${b} = ${60 - b} мин`);
+      if (n % 4 === 0) return number(60, "Колко минути има в един час?", "Едно пълно завъртане на дългата стрелка е един час.", "1 ч = 60 мин.");
+      const hour = 1 + n % 12;
+      const minute = 1 + (n * 7) % 59;
+      const label = (h: number, m: number) => `${h}:${String(m).padStart(2, "0")}`;
+      const answer = label(hour, minute);
+      return { ...choice(answer, [answer, label(hour % 12 + 1, minute), label(hour, (minute + 5) % 60)], "Колко е часът?",
+        "За минутите брой по пет до последното число, което дългата стрелка е минала, после по едно.", `Часовникът показва ${hour} ч. и ${minute} мин.`, n),
+        visual: { kind: "clock", hour, minute } };
     },
   },
   "group-mul": {
     guide: "Можем да групираме три множителя по различен начин. Избираме двойката, която е удобна за пресмятане.",
     make(n) {
-      const a = 2 + n % 4;
-      const b = 2 + n % 3;
-      const c = 2;
-      return expression(`${a} × (${b} × ${c})`, a * b * c, "Умножи първо числата в скобите.", `${a} × ${b * c} = ${a * b * c}`);
+      const a = 1 + n % 5;
+      const product = a * 10;
+      return n % 2 === 0 ? expression(`${a} × (2 × 5)`, product, "Умножи първо числата в скобите.", `${a} × 10 = ${product}`)
+        : expression(`(${a} × 2) × 5`, product, "Умножи първо числата в скобите.", `${a * 2} × 5 = ${product}`);
     },
   },
   share: {
     guide: "При деление на равни групи всяка група получава еднакъв брой. Можеш да провериш с умножение.",
     make(n) {
-      const a = 2 + n % 6;
-      const b = 2 + (n * 3) % 7;
-      return word(`Разпредели ${a * b} жълъда поравно в ${a} купички. По колко се падат?`, a * b, ":", a, "Търси число, което взето толкова пъти, колкото са купичките, дава всички жълъди.", "жълъда");
+      const factor = [2, 5, 10][n % 3];
+      const other = 2 + Math.floor(n / 3) % 8;
+      const [divisor, quotient] = n % 2 === 0 ? [factor, other] : [other, factor];
+      const product = divisor * quotient;
+      return number(quotient, `Разпредели ${product} жълъда поравно в ${divisor} купички. По колко се падат?`,
+        "Провери с умножение.", `${product} : ${divisor} = ${quotient}, защото ${other} × ${factor} = ${product}.`);
     },
   },
   "missing-factor": {
@@ -487,22 +602,41 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
     },
   },
   "missing-side": {
-    guide: "В правоъгълника срещуположните страни са равни. Раздели обиколката на две и извади едната известна страна.",
+    guide: "За страна на квадрат раздели обиколката на 4. При правоъгълник извади двете известни равни страни от обиколката и раздели остатъка на 2.",
     make(n) {
       const a = 5 + n % 8;
       const b = 2 + n % 4;
+      if (n % 2 === 0) return number(b, `Квадрат има обиколка ${4 * b} см. Колко сантиметра е една негова страна?`,
+        "Квадратът има 4 равни страни.", `${4 * b} : 4 = ${b} см.`);
       const p = 2 * (a + b);
-      return number(b, `Правоъгълник има обиколка ${p} см. Едната му страна е ${a} см. Колко е другата?`, "Половината обиколка е сборът на две съседни страни.", `${p} : 2 = ${a + b}, а ${a + b} − ${a} = ${b} см.`);
+      return number(b, `Правоъгълник има обиколка ${p} см. Едната му страна е ${a} см. Колко е съседната ѝ страна?`,
+        "Намери сбора на двете неизвестни равни страни.", `${p} − ${2 * a} = ${2 * b} см. След това ${2 * b} : 2 = ${b} см.`);
+    },
+  },
+  "missing-leg": {
+    guide: "След като извадиш основата от обиколката на равнобедрения триъгълник, остават две равни бедра.",
+    make(n) {
+      const leg = 4 + n % 7;
+      const base = 2 + n % 2;
+      const perimeter = 2 * leg + base;
+      return number(leg, `Равнобедрен триъгълник има обиколка ${perimeter} см и основа ${base} см. Колко е дълго едното бедро?`,
+        "Извади основата и раздели на две.", `${perimeter} − ${base} = ${2 * leg} см. После ${2 * leg} : 2 = ${leg} см.`);
     },
   },
   calendar: {
     guide: "Една седмица има 7 дни. Една година има 12 месеца. Месеците невинаги имат еднакъв брой дни.",
     make(n) {
       const months = ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"];
-      const i = n % 12;
-      if (n % 2 === 0) {
-        const weeks = 1 + n % 4;
+      const variant = Math.floor(n / 3);
+      if (n % 3 === 0) {
+        const weeks = 1 + variant % 4;
         return number(7 * weeks, `Колко дни има в ${weeks} ${weeks === 1 ? "седмица" : "седмици"}?`, "Всяка седмица има 7 дни.", `${weeks} × 7 = ${7 * weeks} дни`);
+      }
+      const i = variant % months.length;
+      if (n % 3 === 1 && i !== 1) {
+        const days = [3, 5, 8, 10].includes(i) ? "30" : "31";
+        return choice(days, ["28", "30", "31"], `Колко дни има месец ${months[i]}?`, "Представи си последното число в календара за този месец.",
+          `Месец ${months[i]} има ${days} дни.`, n);
       }
       const answer = months[(i + 1) % 12];
       return choice(answer, [answer, months[(i + 11) % 12], months[(i + 2) % 12]], `Кой месец идва след ${months[i]}?`, "Представи си месеците в календара един след друг.", `След ${months[i]} е ${answer}.`, n);
@@ -513,10 +647,12 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
     make: (n) => calc(2 + n % 8, "×", n % 2, "Помисли колко получаваш, ако вземеш числото веднъж или нито веднъж."),
   },
   "zero-one-div": {
-    guide: "Число, разделено на 1, остава същото. Ненулево число, разделено на себе си, дава 1. Нула, разделена на ненулево число, дава 0.",
+    guide: "Число, разделено на 1, остава същото. Ненулево число, разделено на себе си, дава 1. Нула, разделена на ненулево число, дава 0. На 0 не се дели.",
     make(n) {
       const a = 2 + n % 8;
-      const mode = n % 3;
+      const mode = n % 4;
+      if (mode === 3) return choice("Не може", ["Не може", "0", String(a)], `Какво можеш да кажеш за ${a} : 0?`,
+        "Може ли умножение по 0 да даде ненулево число?", "На 0 не може да се дели.", n);
       return mode === 0 ? calc(a, ":", 1, "Всичко остава в една група.")
         : mode === 1 ? calc(a, ":", a, "Във всяка група има точно по едно.")
         : calc(0, ":", a, "Ако няма предмети, всяка група остава празна.");
@@ -549,6 +685,7 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
       return word(`Зоя реди ${a * b} фигурки в редове по ${b}. Колко реда ще получи?`, a * b, ":", b, "Колко пъти се побира размерът на реда в общия брой?", "реда");
     },
   },
+  "word-times": { guide: timesGuide, make: (n) => timesTask(n, 2 + Math.floor(n / 2) % 8) },
   "word-final": {
     guide: "При задача с две действия запиши отделно какво намираш на всяка стъпка.",
     make(n) {
@@ -568,9 +705,32 @@ const practice: Record<Exclude<Skill, `mul-${number}` | `div-${number}`>, Practi
       return number(rest, `Имаш ${total} мъниста. Пълниш ${a} торбички с по ${b} мъниста. Колко остават?`, "Пресметни броя на мънистата в пълните торбички.", `${a} × ${b} = ${a * b}, а ${total} − ${a * b} = ${rest}.`);
     },
   },
+  vocabulary: {
+    guide: "При умножение използваме множители и произведение. При деление използваме делимо, делител и частно. Обиколката е сборът от дължините на страните.",
+    make(n) {
+      const terms = [
+        ["Кое число наричаме делимо?", "Числото, което делим", "Числото, на което делим", "Резултата от делението"],
+        ["Как наричаме числата, които умножаваме?", "Множители", "Събираеми", "Делители"],
+        ["Как се нарича резултатът от умножението?", "Произведение", "Частно", "Сбор"],
+        ["Как се нарича резултатът от делението?", "Частно", "Разлика", "Произведение"],
+        ["Как наричаме сбора на дължините на страните на една фигура?", "Обиколка", "Страна", "Връх"],
+        ["Коя мерна единица е равна на 100 сантиметра?", "Метър", "Дециметър", "Час"],
+        ["Как наричаме седем последователни дни?", "Седмица", "Месец", "Година"],
+        ["Кое число наричаме делител?", "Числото, на което делим", "Числото, което делим", "Резултата от делението"],
+        ["Коя мерна единица е равна на 10 сантиметра?", "Дециметър", "Метър", "Сантиметър"],
+        ["Как наричаме знака +?", "Плюс", "Минус", "Равно"],
+        ["Какви са числата 4, 8, 14 и 20?", "Четни", "Нечетни", "Всички са двуцифрени"],
+        ["Коя фигура виждаш?", "Правоъгълник", "Квадрат", "Кръг"],
+      ];
+      const [prompt, answer, ...alternatives] = terms[n % terms.length];
+      const question = choice(answer, [answer, ...alternatives], prompt, "Припомни си как наричаме изучените числа, фигури и мерни единици.", `Верният отговор е „${answer}“.`, n);
+      return answer === "Правоъгълник" ? { ...question, visual: { kind: "shape", shape: "rectangle" } } : question;
+    },
+  },
 };
 
 function forSkill(skill: Skill): Practice {
+  if (skill.startsWith("times-")) return { guide: timesGuide, make: (n) => timesTask(n, Number(skill.slice(6))) };
   if (skill.startsWith("mul-") || skill.startsWith("div-")) {
     const [operation, factor] = skill.split("-");
     return tablePractice(operation === "mul" ? "mul" : "div", Number(factor));
@@ -582,8 +742,9 @@ export function lessonMaterial(lesson: Lesson, attempt = 0) {
   const count = 6;
   const seed = (lesson.number ?? lesson.page) * 11 + attempt * 7;
   const skills = lesson.skills.map(forSkill);
+  const skillOffset = skills.length > count ? (attempt * count) % skills.length : 0;
   const questions = Array.from({ length: count }, (_, index) => {
-    const skill = skills[index % skills.length];
+    const skill = skills[(skillOffset + index) % skills.length];
     const question = skill.make(seed + index);
     if (question.kind !== "number") return question;
     const offset = (seed + index) % question.options.length;

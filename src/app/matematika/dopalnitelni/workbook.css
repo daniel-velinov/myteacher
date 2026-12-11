@@ -1,0 +1,36 @@
+.workbook { margin-block: 1.5rem 3rem; }
+.workbook-header { margin-block: .8rem 1.35rem; max-width: 55rem; }
+.workbook-header h1 { font-size: clamp(2rem, 5vw, 3.4rem); }
+.workbook-header p { color: var(--muted); margin-block: .5rem; }
+.workbook-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.workbook-unit { margin: 0; padding: 1.2rem; }
+.workbook-unit h2 { font-size: 1.35rem; }
+.workbook-unit ul, .workbook-nav { display: flex; flex-wrap: wrap; gap: .55rem; }
+.workbook-unit ul { list-style: none; padding: 0; margin: .85rem 0 0; }
+.workbook-nav { margin-block: .8rem 1.2rem; }
+.workbook-layout { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: start; gap: clamp(.85rem, 3vw, 1.6rem); }
+.workbook-source, .workbook-exercise { margin: 0; padding: clamp(.85rem, 2.5vw, 1.3rem); }
+.workbook-source img { display: block; width: 100%; height: auto; margin-block: .65rem .4rem; border: 1px solid var(--border, #ded7ec); border-radius: .65rem; }
+.workbook-enlarge { display: inline-block; font-weight: 720; margin-bottom: .6rem; }
+.workbook-source summary, .workbook-notes summary, .workbook-solution summary { color: #48238e; font-weight: 780; cursor: pointer; }
+.workbook-tasks { display: grid; gap: .85rem; scroll-margin-top: 1rem; }
+.workbook-tasks > p { color: var(--muted); margin: 0; }
+.workbook-exercise h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.workbook-exercise > p { margin-block: 0 .65rem; }
+.workbook-notes, .workbook-solution { padding: .6rem .75rem; background: #f5f0ff; border-radius: .65rem; }
+.workbook-notes label { display: grid; gap: .35rem; padding-top: .5rem; font-size: .9rem; }
+.workbook-notes textarea { width: 100%; min-height: 5rem; resize: vertical; }
+.workbook-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem; margin-block: .75rem; }
+.workbook-fields label { align-content: start; display: grid; gap: .25rem; font-weight: 700; }
+.workbook-fields input, .workbook-fields select, .workbook-notes textarea { width: 100%; min-width: 0; border: 1px solid #c7b9df; border-radius: .55rem; padding: .45rem .6rem; background: white; color: inherit; font: inherit; }
+.workbook-fields input, .workbook-fields select { min-height: 2.6rem; }
+.workbook-fields [data-result="correct"] input, .workbook-fields [data-result="correct"] select { border-color: #428268; background: #e6f5eb; }
+.workbook-fields [data-result="retry"] input, .workbook-fields [data-result="retry"] select { border-color: #b84245; background: #fff1ef; }
+.workbook-field-status { color: #205a44; font-size: .85rem; }
+.workbook-fields [data-result="retry"] .workbook-field-status { color: #9c2f35; }
+.workbook-check, .workbook-result { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.workbook-result { font-size: .9rem; }
+.workbook-result .exercise-owl { width: 3rem; }
+.workbook-solution { margin-top: .65rem; }
+.workbook-solution ol { margin: .45rem 0 0; padding-inline-start: 1.3rem; }
+@media (max-width: 50rem) { .workbook-layout { grid-template-columns: minmax(0, 1fr); } }

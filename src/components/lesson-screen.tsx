@@ -29,7 +29,7 @@ export function LessonScreen({ id, practice = false }: { id: string; practice?: 
       <header className="lesson-heading">
         <span className="section-icon" aria-hidden="true"><Expression text={section.symbol} /></span>
         <div>
-          <p className="eyebrow">{section.title} · стр. {lesson.page}</p>
+          <p className="eyebrow">{section.title} · стр. {lesson.pageLabel}</p>
           <h1>{lesson.title}</h1>
         </div>
       </header>

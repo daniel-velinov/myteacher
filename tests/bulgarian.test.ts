@@ -66,3 +66,30 @@ test("all textbook writing lessons have a draft prompt, model and self-check", (
     }
   }
 });
+
+test("the textbook communication sequence practices written roles, oral roles and directness", () => {
+  for (const [page, topic, prompt] of [
+    [88, "писмено общуване", "Как общуват участниците?"],
+    [90, "устно общуване", "Кой говори и кой слуша в този момент?"],
+    [92, "пряко", "Пряко или непряко е общуването?"],
+  ] as const) {
+    for (const lesson of bulgarianLessons.filter((item) => item.page === page || item.page === page + 1)) {
+      const material = bulgarianMaterial(lesson);
+      assert.ok(material.guide.some((guide) => guide.includes(topic)), lesson.title);
+      assert.ok(material.questions.every((question) => question.prompt === prompt), lesson.title);
+    }
+  }
+  const retelling = bulgarianLessons.find(({ page }) => page === 115)!;
+  const questions = bulgarianMaterial(retelling).questions;
+  assert.ok(questions.some(({ kind }) => kind === "sequence"));
+  assert.ok(questions.some(({ prompt }) => prompt === "Кое изречение предава вярно случката?"));
+});
+
+test("the sounds and letters assessment reaches spelling topics on replay", () => {
+  const lesson = bulgarianLessons.find(({ page }) => page === 83)!;
+  const opening = bulgarianMaterial(lesson).questions;
+  const replay = bulgarianMaterial(lesson, 1).questions;
+  assert.ok(opening.some(({ prompt }) => prompt.includes("пренасяне")));
+  assert.ok(replay.some(({ hint }) => hint.includes("пишем отделно")));
+  assert.ok(replay.some(({ prompt }) => prompt.includes("правилно написаната дума за подсказката")));
+});

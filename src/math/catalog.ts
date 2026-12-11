@@ -15,11 +15,11 @@ export type Skill =
   | "perimeter" | "group-add" | "expressions" | "tens-units" | "add-tens" | "add-units"
   | "missing-add" | "no-carry" | "three-add" | "word" | "word-two" | "make-ten"
   | "cross-units" | "carry-add" | "carry-sub" | "make-100" | "from-100" | "triangles"
-  | "missing-triangle" | "grid" | "groups" | "repeat-add" | "product" | "commute-mul"
+  | "missing-triangle" | "grid" | "groups" | "repeat-add" | "repeat-to-product" | "product" | "commute-mul"
   | "day" | "minute" | "group-mul" | "share" | "missing-factor" | "equilateral"
-  | "missing-side" | "calendar" | "zero-one-mul" | "zero-one-div" | "order" | "word-mul"
-  | "word-div" | "word-final" | "challenge" | "groups-two" | "repeat-add-two" | "sort"
-  | `mul-${number}` | `div-${number}`;
+  | "missing-side" | "missing-leg" | "calendar" | "zero-one-mul" | "zero-one-div" | "order" | "word-mul"
+  | "word-div" | "word-times" | "word-final" | "challenge" | "groups-two" | "repeat-add-two" | "sort" | "vocabulary"
+  | `mul-${number}` | `div-${number}` | `times-${number}`;
 
 type LessonRow = readonly [title: string, ...skills: Skill[]];
 
@@ -32,7 +32,7 @@ const rows: readonly LessonRow[] = [
   ["Отсечка и познати фигури", "shapes"],
   ["Килограм, сантиметър, пари и час", "measures"],
   ["Провери се · начален преговор", "count", "small", "tens", "word-small", "shapes", "measures"],
-  ["Десетици и единици", "place"],
+  ["Десетици, единици и една стотица", "place", "read"],
   ["Четене, писане и броене до 100", "read", "place"],
   ["Подреди числата до 100", "sort", "place", "read"],
   ["Сравняване на числата до 100", "compare"],
@@ -79,7 +79,7 @@ const rows: readonly LessonRow[] = [
   ["Събиране на равни числа", "repeat-add"],
   ["По две във всяка група", "groups-two"],
   ["Равни събираеми · упражнение", "repeat-add-two"],
-  ["От сбор към произведение", "repeat-add", "product"],
+  ["От сбор към произведение", "repeat-to-product"],
   ["Множители и произведение", "product"],
   ["Разместително свойство на умножението", "commute-mul"],
   ["Умножение с 2", "mul-2"],
@@ -97,7 +97,7 @@ const rows: readonly LessonRow[] = [
   ["Деление с 5", "div-5"],
   ["Деление с 5 · упражнение", "div-5"],
   ["Деление с 10", "div-10"],
-  ["Умножение и деление · упражнение", "mul-2", "div-2", "mul-5", "div-5", "mul-10", "div-10"],
+  ["Умножение и деление · упражнение", "mul-2", "div-5", "mul-10", "times-2", "times-5", "times-10"],
   ["Неизвестен множител", "missing-factor"],
   ["Умножение с 3 и обиколка на равностранен триъгълник", "mul-3", "equilateral"],
   ["Деление с 3", "div-3"],
@@ -105,12 +105,12 @@ const rows: readonly LessonRow[] = [
   ["Таблицата на 3 · упражнение", "div-3", "mul-3"],
   ["Умножение с 4", "mul-4"],
   ["Деление с 4", "div-4"],
-  ["Умножение и деление с 4", "mul-4", "div-4"],
+  ["Умножение и деление с 4", "mul-4", "div-4", "times-4"],
   ["Намиране на страна по обиколка", "missing-side"],
   ["Умножение с 6", "mul-6"],
   ["Деление с 6", "div-6"],
   ["Умножение и деление с 6", "mul-6", "div-6"],
-  ["Таблицата на 6 · упражнение", "div-6", "mul-6"],
+  ["Таблицата на 6 · упражнение", "div-6", "mul-6", "equilateral", "missing-side"],
   ["Умножение с 7", "mul-7"],
   ["Деление с 7", "div-7"],
   ["Умножение и деление с 7", "mul-7", "div-7"],
@@ -118,33 +118,34 @@ const rows: readonly LessonRow[] = [
   ["Умножение с 8", "mul-8"],
   ["Деление с 8", "div-8"],
   ["Умножение и деление с 8", "mul-8", "div-8"],
-  ["Таблицата на 8 · упражнение", "div-8", "mul-8"],
+  ["Таблицата на 8 · упражнение", "div-8", "mul-8", "equilateral", "missing-side", "calendar"],
   ["Умножение с 9", "mul-9"],
   ["Деление с 9", "div-9"],
   ["Умножение и деление с 9", "mul-9", "div-9"],
   ["Умножение с 1 и 0", "zero-one-mul"],
-  ["Деление с 1 и делимо 0", "zero-one-div"],
+  ["Деление с 1, равни числа и делимо 0", "zero-one-div"],
   ["Таблиците на 2, 5 и 10", "mul-2", "div-2", "mul-5", "div-5", "mul-10", "div-10"],
   ["Таблиците на 3, 6 и 9", "mul-3", "div-3", "mul-6", "div-6", "mul-9", "div-9"],
   ["Таблиците на 2, 4 и 8", "mul-2", "div-2", "mul-4", "div-4", "mul-8", "div-8"],
   ["Таблицата на 7 · упражнение", "div-7", "mul-7"],
-  ["Таблично умножение и деление · упражнение", "mul-4", "div-6", "mul-7", "div-8", "zero-one-mul", "zero-one-div"],
-  ["Задачи с умножение и деление", "word-mul", "word-div", "order"],
-  ["Провери се · умножение и деление", "mul-8", "div-9", "missing-factor", "order", "word-mul", "word-div"],
+  ["Таблично умножение и деление · упражнение", "order", "word-times", "missing-factor", "missing-leg", "missing-side", "minute"],
+  ["Решаване на задачи · упражнение", "order", "word-times", "word-mul", "perimeter", "missing-triangle"],
+  ["Провери се · годишни умения", "place", "carry-add", "div-8", "missing-factor", "triangles", "word-times", "minute"],
   ["Числата до 100 · годишен преговор", "read", "place", "compare"],
-  ["Събиране и изваждане · годишен преговор", "no-carry", "carry-add", "carry-sub", "missing-add"],
-  ["Умножение и деление · годишен преговор", "mul-7", "div-8", "order", "missing-factor", "zero-one-mul", "zero-one-div"],
-  ["Текстови задачи · годишен преговор", "word-two", "word-mul", "word-div", "word-final"],
+  ["Събиране и изваждане · годишен преговор", "no-carry", "carry-add", "carry-sub", "from-100", "group-add", "missing-add"],
+  ["Умножение и деление · годишен преговор", "product", "commute-mul", "group-mul", "div-8", "order", "word-times"],
+  ["Текстови задачи · годишен преговор", "share", "word-div", "word-times", "word-final"],
   ["Геометрични фигури · годишен преговор", "shapes", "triangles", "perimeter", "missing-triangle", "grid", "missing-side"],
   ["Дължина и време · годишен преговор", "length", "day", "minute", "calendar"],
-  ["Самостоятелна тренировка", "order", "word-final", "perimeter", "compare", "carry-sub", "missing-factor"],
-  ["Допълнителни предизвикателства", "challenge", "word-final", "missing-side", "grid", "word-div", "order"],
+  ["Мога самостоятелно да работя по математика", "vocabulary"],
+  ["Допълнителни задачи", "challenge", "word-final", "missing-leg", "word-times"],
 ];
 
 export interface Lesson {
   id: string;
   number: number | null;
   page: number;
+  pageLabel: string;
   section: Section["id"];
   title: string;
   skills: Skill[];
@@ -152,11 +153,13 @@ export interface Lesson {
 
 export const lessons: Lesson[] = rows.map(([title, ...skills], index) => {
   const number = index + 1;
+  const page = number + (number <= 8 ? 6 : 7);
   const section = [...sections].reverse().find((item) => item.first <= number)!;
   return {
     id: number <= 112 ? String(number) : number === 113 ? "samostoyatelna-trenirovka" : "predizvikatelstva",
     number: number <= 112 ? number : null,
-    page: number + (number <= 8 ? 6 : 7),
+    page,
+    pageLabel: number === 8 ? "14–15" : String(page),
     section: section.id,
     title,
     skills,

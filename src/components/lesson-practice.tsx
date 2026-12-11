@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from "react";
 import type { LessonArt as Art, Question, Visual } from "@/learning/questions";
 import { CardBoard, type Placements } from "./card-board";
+import { ClockFace } from "./clock-face";
 import { ExerciseOwl } from "./exercise-owl";
 import { Expression } from "./expression";
 import { LessonArt } from "./lesson-art";
@@ -24,6 +25,7 @@ function Diagram({ visual }: { visual: Visual }) {
       </div>
     );
   }
+  if (visual.kind === "clock") return <div className="diagram"><ClockFace time={visual} /></div>;
   return (
     <div className="diagram" role="img" aria-label={`Правоъгълник върху мрежа с ${visual.width} квадратчета по ширина и ${visual.height} по височина`}>
       <div className="math-grid" style={{ width: `${visual.width * 1.65}rem`, height: `${visual.height * 1.65}rem` }} />

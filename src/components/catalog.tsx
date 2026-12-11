@@ -57,9 +57,8 @@ export function Catalog({ lessons, sections, subject = "math" }: { lessons: Cata
   const normalized = query.trim().toLocaleLowerCase("bg");
   const pageQuery = normalized.replace(/^стр\.?\s*/u, "").replace(/\s*[-–]\s*/u, "–");
   const results = lessons.filter((lesson) => {
-    const matchesPage = language
-      ? lesson.pageLabel === pageQuery || lesson.pageLabel?.split("–").includes(pageQuery)
-      : `стр. ${lesson.page}` === normalized;
+    const matchesPage = (language || /^стр\./u.test(normalized)) &&
+      (lesson.pageLabel === pageQuery || lesson.pageLabel?.split("–").includes(pageQuery));
     const matchesText = !normalized || lesson.title.toLocaleLowerCase("bg").includes(normalized)
       || String(lesson.number ?? "") === normalized || matchesPage;
     return matchesText && (selected === null || selected === lesson.section);
@@ -81,6 +80,7 @@ export function Catalog({ lessons, sections, subject = "math" }: { lessons: Cata
           <div className="hero-actions">
             <Link className="button primary" href={next.href}>{last ? "Продължи да учиш" : "Започни да учиш"}</Link>
             <a className="hero-link" href="#uroci">Виж уроците</a>
+            {!language && <Link className="button secondary" href="/matematika/dopalnitelni">Допълнителни задачи</Link>}
           </div>
         </div>
         {language ? (

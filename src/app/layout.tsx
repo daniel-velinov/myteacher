@@ -35,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <nav className="site-nav" aria-label="Основна навигация">
               <Link className="nav-link" href="/balgarski"><Image className="nav-icon" src={bulgarianIcon} width={30} height={30} alt="" unoptimized />Български език</Link>
               <Link className="nav-link" href="/matematika"><Image className="nav-icon" src={mathIcon} width={30} height={30} alt="" unoptimized />Математика</Link>
+              <Link className="nav-link" href="/english" lang="en"><Image className="nav-icon" src="/english/uk-flag.svg" width={30} height={15} alt="" unoptimized />English</Link>
             </nav>
             <div className="header-controls">
               <HeaderProgress mathIds={mathIds} bulgarianIds={bulgarianIds} />

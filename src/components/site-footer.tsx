@@ -1,11 +1,15 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { englishRoomStarters } from "@/english/starters";
 
 export function SiteFooter() {
   const path = usePathname();
   const bulgarian = path === "/balgarski" || path.startsWith("/balgarski/");
-  const textbook = bulgarian
+  const english = path === "/english" || path.startsWith("/english/");
+  const resource = english
+    ? { url: englishRoomStarters, title: "Original practice tests · The English Room" }
+    : bulgarian
     ? {
       url: "https://bg.izzi.digital/DOS/9563/datastore/blocks/1801117/index.html?page=1",
       title: "Учебник по български език",
@@ -18,7 +22,7 @@ export function SiteFooter() {
   return (
     <footer className="site-footer frame">
       <span>Уроци и игри за 2. клас</span>
-      <a href={textbook.url} target="_blank" rel="noreferrer">{textbook.title} <span aria-label="(отваря се в нов раздел)">↗</span></a>
+      <a href={resource.url} lang={english ? "en" : undefined} target="_blank" rel="noreferrer">{resource.title} <span aria-label="(отваря се в нов раздел)">↗</span></a>
     </footer>
   );
 }

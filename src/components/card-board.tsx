@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Category } from "@/learning/questions";
 import { LessonArt } from "./lesson-art";
@@ -15,17 +15,18 @@ type Props = {
   setPlacements: (placements: Placements) => void;
   ordered?: boolean;
   disabled: boolean;
+  renderCard?: (card: string) => ReactNode;
 };
 
-export function DragPreview({ drag }: { drag: ReturnType<typeof useBoardDrag>["drag"] }) {
+export function DragPreview({ drag, children }: { drag: ReturnType<typeof useBoardDrag>["drag"]; children?: ReactNode }) {
   if (!drag) return null;
   return createPortal(
-    <span className="drag-preview" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>{drag.token}</span>,
+    <span className="drag-preview" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>{children ?? drag.token}</span>,
     document.body,
   );
 }
 
-export function CardBoard({ cards, destinations, placements, setPlacements, ordered = false, disabled }: Props) {
+export function CardBoard({ cards, destinations, placements, setPlacements, ordered = false, disabled, renderCard }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const focusNext = useRef(false);
@@ -89,7 +90,7 @@ export function CardBoard({ cards, destinations, placements, setPlacements, orde
         key={card} disabled={disabled} aria-pressed={selected === card && !disabled}
         onPointerDown={(event) => pointer.pointerDown(event, card, () => pick(card, false))}
         onClick={(event) => pointer.clicked(event, () => pick(card, event.detail === 0))}
-      >{card}</button>
+      >{renderCard ? renderCard(card) : card}</button>
     );
   }
 

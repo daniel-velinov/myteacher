@@ -152,3 +152,30 @@
   visibility: hidden;
 }
 .answer-choices .choice input:checked + .choice-face .selection-mark { visibility: visible; }
+
+.clock-face {
+  --clock-hour: #80501e;
+  --clock-minute: #176f70;
+  position: relative;
+  width: min(100%, 16rem);
+  aspect-ratio: 1;
+  border: clamp(.32rem, 1vw, .65rem) solid #ba7d3e;
+  border-radius: 50%;
+  background: #fffcf2;
+  box-shadow: inset 0 0 0 .18rem #f7e0b0, 0 .3rem .6rem #69411830;
+  color: #38281b;
+}
+.clock-face-editable { touch-action: none; user-select: none; cursor: crosshair; }
+.clock-tick { position: absolute; inset: 0 49.7%; pointer-events: none; }
+.clock-tick::before { content: ""; position: absolute; inset: 3% 0 auto; height: 2%; background: #b49870; border-radius: 1rem; }
+.clock-tick-major::before { inset-inline: -50%; height: 4%; background: #755334; }
+.clock-number { position: absolute; transform: translate(-50%, -50%); font-size: clamp(.8rem, 4vw, 1.28rem); font-weight: 820; pointer-events: none; }
+.clock-hand { position: absolute; left: 50%; bottom: 50%; width: 14%; transform-origin: center bottom; }
+.clock-hand::before { content: ""; position: absolute; inset: 0 36%; border-radius: 1rem; background: var(--hand-color); }
+.clock-hand-hour { --hand-color: var(--clock-hour); height: 25%; }
+.clock-hand-minute { --hand-color: var(--clock-minute); height: 33%; }
+.clock-hand-minute::before { inset-inline: 40%; }
+.clock-face-editable .clock-hand { cursor: grab; }
+.clock-face-editable .clock-hand:active { cursor: grabbing; }
+.clock-hand[data-active="true"]::before { box-shadow: 0 0 0 .14rem #fff, 0 0 0 .25rem var(--hand-color); }
+.clock-pin { position: absolute; left: 50%; top: 50%; width: 5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #52391f; pointer-events: none; }

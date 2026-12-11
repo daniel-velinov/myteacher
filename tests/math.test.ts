@@ -9,6 +9,61 @@ test("covers the numbered textbook lessons and both practice pages in order", ()
   assert.deepEqual(lessons.slice(0, 112).map(({ number }) => number), Array.from({ length: 112 }, (_, i) => i + 1));
   assert.deepEqual(sections.map(({ first }) => lessons[first - 1].page), [7, 14, 24, 40, 58, 114]);
   assert.deepEqual(lessons.slice(-2).map(({ page }) => page), [120, 121]);
+  assert.equal(lessons.find(({ number }) => number === 8)?.pageLabel, "14–15");
+  assert.deepEqual(lessons.flatMap(({ pageLabel }) => pageLabel.split("–").map(Number)),
+    Array.from({ length: 115 }, (_, index) => index + 7));
+});
+
+test("early math practice stays within the printed number ranges and tables", () => {
+  const arithmetic = /^(\d+) ([+−×:]) (\d+) = \?$/;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    for (const page of [7, 8, 10]) {
+      const lesson = lessons.find((item) => item.page === page)!;
+      for (const question of lessonMaterial(lesson, attempt).questions) {
+        assert.equal(question.kind, "number");
+        assert.ok(question.options.every((value) => value <= 20), question.prompt);
+      }
+    }
+    for (const page of [40, 41]) {
+      const lesson = lessons.find((item) => item.page === page)!;
+      for (const question of lessonMaterial(lesson, attempt).questions) {
+        const [, left, operation, right] = question.display!.match(arithmetic)!;
+        assert.ok(Number(right) < 10, question.display);
+        assert.equal((operation === "+" ? Number(left) + Number(right) : Number(left)) % 10, 0, question.display);
+      }
+    }
+    const association = lessonMaterial(lessons.find(({ page }) => page === 72)!, attempt).questions;
+    assert.ok(association.every(({ display }) => /^(?:[1-5] × \(2 × 5\)|\([1-5] × 2\) × 5) = \?$/.test(display ?? "")));
+    const introduction = lessonMaterial(lessons.find(({ page }) => page === 74)!, attempt).questions;
+    for (const question of introduction) {
+      const [, dividend, divisor, quotient, other, factor] = question.explanation.match(/^(\d+) : (\d+) = (\d+), защото (\d+) × (\d+)/)!;
+      assert.ok([2, 5, 10].includes(Number(factor)));
+      assert.equal(Number(divisor) * Number(quotient), Number(dividend));
+      assert.equal(Number(other) * Number(factor), Number(dividend));
+    }
+  }
+});
+
+test("page-specific math skills match the textbook activities", () => {
+  const sample = (page: number) => Array.from({ length: 8 }, (_, attempt) => lessonMaterial(lessons.find((item) => item.page === page)!, attempt).questions).flat();
+  assert.ok(sample(62).every((item) => item.kind === "choice" && item.answer.includes(" × ") && item.display?.includes(" + ")));
+
+  const clocks = sample(71).filter(({ visual }) => visual?.kind === "clock");
+  assert.ok(clocks.some(({ visual }) => visual?.kind === "clock" && visual.minute % 5 !== 0));
+  for (const question of clocks) {
+    assert.equal(question.kind, "choice");
+    assert.equal(question.visual?.kind, "clock");
+    assert.equal(question.answer, `${question.visual.hour}:${String(question.visual.minute).padStart(2, "0")}`);
+  }
+
+  const sides = sample(89);
+  assert.ok(sides.some(({ prompt }) => prompt.startsWith("Квадрат")));
+  assert.ok(sides.some(({ prompt }) => prompt.startsWith("Правоъгълник")));
+  assert.ok(sample(106).some(({ explanation }) => explanation === "На 0 не може да се дели."));
+  const vocabulary = sample(120);
+  assert.ok(vocabulary.every(({ kind }) => kind === "choice"));
+  assert.ok(vocabulary.some((item) => item.kind === "choice" && item.answer === "Дециметър"));
+  assert.ok(sample(121).some(({ prompt }) => prompt.includes("едното бедро")));
 });
 
 test("every lesson has an example and six playable questions across repeat attempts", () => {
@@ -80,6 +135,44 @@ test("replaying a lesson changes the exercise while keeping the same skill", () 
   for (const question of [...initial.questions, ...retry.questions]) {
     assert.match(question.display ?? "", / × 7 = \?$/);
   }
+});
+
+test("page 38 varies all six story openings and uses two steps without regrouping", () => {
+  const lesson = lessons.find(({ page }) => page === 38)!;
+  const openings = new Set<string>();
+  const pattern = /^(\d+) ([+−]) (\d+) = (\d+)\. След това (\d+) ([+−]) (\d+) = (\d+) /;
+  let previousOpenings: string[] = [];
+
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const { questions, example } = lessonMaterial(lesson, attempt);
+    const stories = [...questions, example];
+    const roundOpenings = stories.map(({ prompt }) => prompt.split(".")[0].replace(/\d+/g, "#"));
+    assert.equal(new Set(roundOpenings).size, stories.length);
+    if (attempt > 0) assert.ok(roundOpenings.slice(0, 6).some((opening) => !previousOpenings.includes(opening)));
+    previousOpenings = roundOpenings.slice(0, 6);
+    roundOpenings.forEach((opening) => openings.add(opening));
+    const operations = new Set<string>();
+
+    for (const { prompt, answer, explanation } of stories) {
+      const match = explanation.match(pattern);
+      assert.ok(match, explanation);
+      const [, first, firstOp, second, intermediate, third, secondOp, fourth, final] = match;
+      operations.add(firstOp + secondOp);
+      assert.equal(firstOp === "+" ? fourth : third, intermediate);
+      assert.deepEqual((prompt.match(/\d+/g) ?? []).sort(),
+        (firstOp === "+" ? [first, second, third] : [first, second, fourth]).sort());
+      assert.equal(answer, Number(final));
+      for (const [left, op, right, value] of [[first, firstOp, second, intermediate], [third, secondOp, fourth, final]]) {
+        const [a, b, result] = [left, right, value].map(Number);
+        assert.ok([a, b, result].every((n) => n >= 0 && n <= 100), explanation);
+        assert.equal(result, op === "+" ? a + b : a - b);
+        assert.ok(op === "+" ? a % 10 + b % 10 < 10 : a % 10 >= b % 10, explanation);
+      }
+    }
+
+    assert.deepEqual(operations, new Set(["+−", "−+"]));
+  }
+  assert.equal(openings.size, 10);
 });
 
 test("the 3, 6, and 9 tables use the multiplication sign in the question and feedback", () => {
