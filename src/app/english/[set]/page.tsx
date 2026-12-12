@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnglishPractice } from "@/components/english-practice";
-import { englishUrl, startersSets } from "@/english/starters";
+import { cefrPracticeUrl, startersSets } from "@/english/starters";
 import "../english.css";
 
 type Props = { params: Promise<{ set: string }> };
@@ -29,7 +28,7 @@ export default async function EnglishSetPage({ params }: Props) {
 
   return (
     <article className="lesson-page english-page" lang="en">
-      <Link href={englishUrl} className="back-link">All practice sets</Link>
+      <a href={cefrPracticeUrl} className="back-link">All practice sets</a>
       <header className="lesson-heading english-heading">
         <div>
           <p className="eyebrow">Pre-A1 Starters · Reading and Writing</p>

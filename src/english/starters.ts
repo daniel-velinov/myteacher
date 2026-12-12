@@ -23,6 +23,7 @@ function picturedQuestions(sheet: string, aspect: number, items: readonly Pictur
 }
 
 export const englishUrl = "/english";
+export const cefrPracticeUrl = `${englishUrl}#cefr-practice`;
 export const englishRoomStarters = "https://www.english-room.com/cefr/#starters";
 
 export const startersSets: readonly EnglishSet[] = [

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, type FormEvent } from "react";
-import { englishUrl, type EnglishPicture, type EnglishSet } from "@/english/starters";
+import { cefrPracticeUrl, englishUrl, type EnglishPicture, type EnglishSet } from "@/english/starters";
 import { emptyEnglishSession, englishSessionId } from "./english-session";
 import { ExerciseOwl } from "./exercise-owl";
 import { useExerciseSound } from "./use-exercise-sound";
@@ -64,7 +64,7 @@ export function EnglishPractice({ set, nextId }: { set: EnglishSet; nextId?: str
       <div className="actions">
         {nextId && <Link className="button primary" href={`${englishUrl}/${nextId}`}>Next set</Link>}
         <button type="button" className="button secondary" onClick={() => update(emptyEnglishSession)}>Try again</button>
-        <Link className="button secondary" href={englishUrl}>All practice sets</Link>
+        <a className="button secondary" href={cefrPracticeUrl}>All practice sets</a>
       </div>
     </section>
   );

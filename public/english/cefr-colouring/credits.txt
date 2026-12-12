@@ -1,0 +1,9 @@
+The Listen and colour recordings were synthesised for MyTeacher with Piper's
+en_GB-cori-medium voice, derived from Cori Samuel's LibriVox readings in
+NVIDIA Corporation's Hi-Fi Multi-Speaker English TTS Dataset.
+
+Voice model: https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD
+Dataset: https://www.openslr.org/109/
+Dataset licence: https://creativecommons.org/licenses/by/4.0/
+
+The prompts are original to MyTeacher and the recordings are synthetic.
