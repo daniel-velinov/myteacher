@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EnglishExamPractice } from "@/components/english-exam-practice";
-import { examSource, midtermPartAnchor, midtermSessionId, midtermTests, midtermUrl } from "@/english/midterm";
+import { midtermPartAnchor, midtermSessionId, midtermTests, midtermUrl } from "@/english/midterm";
 import "../../../english.css";
 
 type Props = { params: Promise<{ test: string; part: string }> };
@@ -40,7 +40,7 @@ export default async function MidtermPartPage({ params }: Props) {
       <EnglishExamPractice key={`${exam.number}-${part.id}`} session={midtermSessionId(exam.number, part.id)} part={part}
         next={next ? { href: `${midtermUrl}/${exam.number}/${next}`, label: "Next part" } : undefined}
         back={{ href: back, label: `Back to Test ${exam.number}` }}
-        source={{ href: examSource, label: "Original exam and recordings · Cambridge English Starters 2" }} />
+        source={exam.source} />
     </article>
   );
 }

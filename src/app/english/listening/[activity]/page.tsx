@@ -38,7 +38,7 @@ export default async function CefrListeningPage({ params }: Props) {
         <div>
           <p className="eyebrow">CEFR Practice Tests · Pre-A1 Starters</p>
           <h1>{title}</h1>
-          <p>{set ? "Play the recording and choose a picture." : "Listen to the instruction, then select an object and a colour in either order."}</p>
+          <p>{set ? "Play the recording and find the matching picture." : "Listen to the instruction, then select an object and a colour in either order."}</p>
         </div>
       </header>
       {set ? (

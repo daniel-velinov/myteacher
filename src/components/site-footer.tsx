@@ -22,7 +22,9 @@ export function SiteFooter() {
   return (
     <footer className="site-footer frame">
       <span>Уроци и игри за 2. клас</span>
-      <a href={resource.url} lang={english ? "en" : undefined} target="_blank" rel="noreferrer">{resource.title} <span aria-label="(отваря се в нов раздел)">↗</span></a>
+      {path !== "/english" && (
+        <a href={resource.url} lang={english ? "en" : undefined} target="_blank" rel="noreferrer">{resource.title} <span aria-label="(отваря се в нов раздел)">↗</span></a>
+      )}
     </footer>
   );
 }

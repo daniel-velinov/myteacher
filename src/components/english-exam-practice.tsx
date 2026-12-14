@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { restoreListeningChoice } from "@/english/listening-answer";
 import { emptyMidtermSession, type MidtermPart, type MidtermPicture } from "@/english/midterm";
 import { ExerciseOwl } from "./exercise-owl";
+import { ListeningAnswerBoard } from "./listening-answer-board";
 import { MidtermReplayIcon } from "./midterm-replay-icon";
 import { MidtermWordBoard } from "./midterm-word-board";
 import { useExerciseSound } from "./use-exercise-sound";
@@ -20,14 +22,14 @@ type PracticeLink = { href: string; label: string };
 
 type Props = {
   session: `english:${string}`;
-  part: Pick<MidtermPart, "audio" | "questions" | "passage" | "colouredPictures">;
+  part: Pick<MidtermPart, "audio" | "questions" | "passage" | "colouredPictures" | "listeningBank">;
   next?: PracticeLink;
   back: PracticeLink;
   source: PracticeLink;
 };
 
 export function EnglishExamPractice({ session, part, next, back, source }: Props) {
-  const [{ index, selected, selectedWord, letterPlacements = {}, reaction, attempts }, update] = useGameSession(
+  const [{ index, selected, selectedWord, typedAnswer = "", letterPlacements = {}, reaction, attempts }, update] = useGameSession(
     session, emptyMidtermSession,
     (state) => state.index + Number(state.reaction === "correct"),
   );
@@ -41,6 +43,7 @@ export function EnglishExamPractice({ session, part, next, back, source }: Props
   const question = part.questions[index];
   const audioSource = part.audio?.src ?? question?.recording;
   const spelling = question?.spelling;
+  const listeningOptions = audioSource ? part.listeningBank ?? question?.options : undefined;
   const isYesNo = question?.options?.length === 2;
   const builtWord = spelling?.letters.map((_, slot) => spelling.letters.find((_, token) => letterPlacements[token] === String(slot)) ?? "").join("");
   const solved = reaction === "correct";
@@ -50,9 +53,12 @@ export function EnglishExamPractice({ session, part, next, back, source }: Props
     : [];
   const exampleWord = part.passage ? question?.options?.find(({ example }) => example)?.label : undefined;
   const bankWord = selectedWord ?? part.passage?.previousChoices[index]?.[selected ?? -1];
+  const correctListeningLabel = question?.options?.[question.answer]?.label;
+  const savedListeningLabel = solved ? correctListeningLabel : selectedWord ?? question?.options?.[selected ?? -1]?.label;
   const selectedOption = part.passage
     ? solved ? question?.answer : question?.options?.findIndex(({ label, example }) => label === bankWord && !example && !filledWords.includes(label))
-    : selected;
+    : listeningOptions ? restoreListeningChoice(listeningOptions, savedListeningLabel, typedAnswer)
+      : selected;
   const ready = spelling ? builtWord?.length === spelling.letters.length : selectedOption != null && selectedOption >= 0;
   const picture = part.colouredPictures?.[completed - 1] ?? question?.picture;
   const canSkipExample = index === 0 && reaction === null;
@@ -82,11 +88,12 @@ export function EnglishExamPractice({ session, part, next, back, source }: Props
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (solved) {
-      update({ index: index + 1, selected: null, selectedWord: undefined, letterPlacements: {}, reaction: null });
+      update({ index: index + 1, selected: null, selectedWord: undefined, typedAnswer: "", letterPlacements: {}, reaction: null });
       seekToQuestion(index + 1, true);
     } else if (question && ready) {
       recording.current?.pause();
-      const correct = spelling ? builtWord === spelling.word : selectedOption === question.answer;
+      const correct = listeningOptions ? listeningOptions[selectedOption ?? -1]?.label === correctListeningLabel
+        : spelling ? builtWord === spelling.word : selectedOption === question.answer;
       const outcome = correct ? "correct" : "retry";
       update({ reaction: outcome, attempts: attempts + 1 });
       playSound(outcome);
@@ -146,8 +153,8 @@ export function EnglishExamPractice({ session, part, next, back, source }: Props
             </div>
             <h2 ref={heading} tabIndex={-1}>{question.prompt}</h2>
           </div>
-          <form data-picture={Boolean(picture)} data-passage={Boolean(part.passage)} onSubmit={submit}>
-            {picture && <Artwork picture={picture} />}
+          <form data-picture={Boolean(picture && !listeningOptions)} data-passage={Boolean(part.passage)} onSubmit={submit}>
+            {picture && !listeningOptions && <Artwork picture={picture} />}
             <div className="english-answers">
               {part.passage && (
                 <div className="midterm-passage">
@@ -165,7 +172,10 @@ export function EnglishExamPractice({ session, part, next, back, source }: Props
               )}
               {spelling && <MidtermWordBoard key={index} letters={spelling.letters} placements={letterPlacements}
                 solvedWord={solved ? spelling.word : undefined} setPlacements={(placements) => update({ letterPlacements: placements, reaction: null })} />}
-              {question.options && <fieldset className={`choices answer-choices english-choice${question.options[0].picture ? " midterm-picture-choices" : ""}${part.passage ? " midterm-word-bank" : ""}`}
+              {listeningOptions && <ListeningAnswerBoard key={index} options={listeningOptions} picture={picture}
+                selected={selectedOption ?? null} solved={solved}
+                onSelect={(index) => update({ selected: null, selectedWord: listeningOptions[index].label, typedAnswer: "", reaction: null })} />}
+              {!listeningOptions && question.options && <fieldset className={`choices answer-choices english-choice${question.options[0].picture ? " midterm-picture-choices" : ""}${part.passage ? " midterm-word-bank" : ""}`}
                 disabled={solved} data-outcome={reaction ?? undefined} key={index}>
                 <legend>{part.passage ? "Word bank" : isYesNo ? "Does the sentence match the picture?" : "Choose one answer"}</legend>
                 {question.options.map((option, n) => {
@@ -205,8 +215,8 @@ export function EnglishExamPractice({ session, part, next, back, source }: Props
                     <strong>{solved ? "Well done!" : "Try again."}</strong>
                     <p>{solved
                       ? question.explanation ?? (question.spelling ? question.spelling.word : question.options[question.answer].picture?.alt || question.options[question.answer].label)
-                      : spelling ? "Try a different order for the letters."
-                        : audioSource ? "Listen again and choose another answer." : "Take another look and choose another answer."}</p>
+                      : listeningOptions ? "Listen again and try another choice."
+                        : spelling ? "Try a different order for the letters." : "Take another look and choose another answer."}</p>
                   </div>
                 </div>}
               </div>

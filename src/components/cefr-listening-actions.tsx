@@ -7,12 +7,12 @@ import { EnglishPracticeCardActions } from "./english-practice-card-actions";
 import { useGameSession } from "./use-game-session";
 
 export function CefrListeningActions({ id, number, total }: { id: string; number: string; total: number }) {
-  const [{ index, reaction, selected }, update] = useGameSession(
+  const [{ index, reaction, selected, selectedWord, typedAnswer }, update] = useGameSession(
     cefrListeningSessionId(id), emptyMidtermSession, (state) => state.index + Number(state.reaction === "correct"),
   );
   return (
     <EnglishPracticeCardActions href={`${cefrListeningUrl}/${id}`} label={`Listening Part 3 · Set ${number}`}
-      completed={index + Number(reaction === "correct")} total={total} started={index > 0 || selected !== null}
+      completed={index + Number(reaction === "correct")} total={total} started={index > 0 || selected !== null || Boolean(selectedWord || typedAnswer?.trim())}
       onReplay={index === total ? () => update(emptyMidtermSession) : undefined} />
   );
 }

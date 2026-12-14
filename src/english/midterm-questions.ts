@@ -3,7 +3,15 @@ type Choices = readonly [prompt: string, answer: string, distractor: string, dis
 type PictureChoices = readonly [prompt: string, answerIndex: number, labels: Three];
 type Binary = readonly [prompt: string, answer: boolean, pictureDescription: string];
 
-type ExamQuestions = {
+export type ExamQuestions = {
+  scenes?: {
+    people: string;
+    listeningWords: string;
+    colours: string;
+    reading: string;
+    story: Three;
+    speaking: string;
+  };
   people: readonly Choices[];
   listeningWords: readonly Choices[];
   listeningPictures: readonly PictureChoices[];

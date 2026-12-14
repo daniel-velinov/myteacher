@@ -3,9 +3,9 @@ import Image from "next/image";
 import { CefrColouringActions, CefrListeningActions } from "@/components/cefr-listening-actions";
 import { EnglishSetActions } from "@/components/english-set-actions";
 import { MidtermPartAction } from "@/components/midterm-part-action";
-import { examSource, midtermPartAnchor, midtermTests } from "@/english/midterm";
+import { midtermPartAnchor, midtermSources, midtermTests } from "@/english/midterm";
 import { cefrColouring, cefrListeningSets } from "@/english/cefr-listening";
-import { startersSets } from "@/english/starters";
+import { englishRoomStarters, startersSets } from "@/english/starters";
 import "./english.css";
 
 export const metadata: Metadata = { title: "English · CEFR Practice Tests and Midterm Exam" };
@@ -65,7 +65,7 @@ export default function EnglishPage() {
         </section>
         <section className="english-exam-tests" aria-labelledby="midterm-practice-heading">
           <h3 className="english-group-heading" id="midterm-practice-heading">Midterm practice tests</h3>
-          {midtermTests.map(({ number, parts }) => (
+          {midtermTests.map(({ number, parts, speakingScene }) => (
             <details className="midterm-test" key={number} open>
               <summary><h4>Test {number}</h4></summary>
               <div className="midterm-test-content" id={`midterm-test-${number}`}>
@@ -90,18 +90,26 @@ export default function EnglishPage() {
                   <summary>Speaking practice</summary>
                   <p>Describe the scene aloud. Pick a card, name the object, and say where you would put it in the picture.</p>
                   <div>
-                    <Image className="english-scene" src={`/english/midterm/test-${number}/speaking-scene.webp`} alt={["A classroom", "A street", "A beach"][number - 1]} width={1050} height={720} unoptimized />
+                    <Image className="english-scene" src={`/english/midterm/test-${number}/speaking-scene.webp`} alt={speakingScene} width={1050} height={720} unoptimized />
                     <Image className="english-scene" src={`/english/midterm/test-${number}/speaking-cards.webp`} alt={`Eight speaking practice cards for Test ${number}`} width={875} height={1500} unoptimized />
                   </div>
                 </details>
               </div>
             </details>
           ))}
-          <footer className="midterm-source">
-            <a href={examSource}>Original exam and recordings · Cambridge English Starters 2</a>
-          </footer>
         </section>
       </details>
+      <section className="work-card english-references" aria-labelledby="english-references-heading">
+        <h2 id="english-references-heading">References</h2>
+        <ul>
+          {midtermSources.map(({ href, label }) => <li key={href}><a href={href}>{label}</a></li>)}
+          <li>
+            <a href={englishRoomStarters} target="_blank" rel="noreferrer">
+              Original practice tests · The English Room <span aria-label="(opens in a new tab)">↗</span>
+            </a>
+          </li>
+        </ul>
+      </section>
     </article>
   );
 }

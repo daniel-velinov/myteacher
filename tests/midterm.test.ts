@@ -14,8 +14,8 @@ function asset(path: string) {
   return new URL(`../public${path}`, import.meta.url);
 }
 
-test("all three exam tests have nine complete parts and local media", () => {
-  assert.deepEqual(midtermTests.map(({ number }) => number), [1, 2, 3]);
+test("all six exam tests have nine complete parts and local media", () => {
+  assert.deepEqual(midtermTests.map(({ number }) => number), [1, 2, 3, 4, 5, 6]);
   const sessions = new Set<string>();
   const recordings = new Set<string>();
   for (const { number, parts } of midtermTests) {
@@ -50,7 +50,7 @@ test("all three exam tests have nine complete parts and local media", () => {
           assert.equal(options.length, part.id === "r4" ? 8 : ["r1", "r2"].includes(part.id) ? 2 : 3);
           assert.equal(new Set(options.map(({ label }) => label)).size, options.length);
           if (part.id === "r4") {
-            assert.deepEqual(options.filter((option) => option.example).map(({ label }) => label), [["farm"], ["house"], ["bus"]][number - 1]);
+            assert.deepEqual(options.filter((option) => option.example).map(({ label }) => label), [["farm"], ["house"], ["bus"], ["legs"], ["house"], ["sea"]][number - 1]);
             assert.equal(options[answer].example, false);
             assert.equal(new Set(options.map((option) => option.picture?.src)).size, 8);
             assert.deepEqual(options.map((option) => option.picture?.src),
@@ -66,11 +66,11 @@ test("all three exam tests have nine complete parts and local media", () => {
       assert.ok(existsSync(asset(`/english/midterm/test-${number}/${picture}.webp`)));
     }
   }
-  assert.equal(sessions.size, 27);
-  assert.equal(recordings.size, 12);
+  assert.equal(sessions.size, 54);
+  assert.equal(recordings.size, 24);
 });
 
-test("listening answer keys match the source across all twelve recordings", () => {
+test("listening answer keys match the source across all 24 recordings", () => {
   const keys = midtermTests.map(({ parts }) => parts.filter(({ audio }) => audio).map(({ questions }) =>
     questions.map(({ options, answer }) => options?.[answer ?? -1]?.label),
   ));
@@ -87,5 +87,55 @@ test("listening answer keys match the source across all twelve recordings", () =
       ["Pat", "Sam", "Anna", "Lucy", "Tom"], ["19", "14", "Grace", "12", "Bill"], ["C", "A", "C", "B", "C"],
       ["Blue", "Red", "Yellow", "Green", "Brown"],
     ],
+    [
+      ["Grace", "Dan", "Alex", "Eva", "Alice"], ["Ben", "12", "5", "18", "Mrs Hall"], ["B", "C", "B", "B", "A"],
+      ["Pink", "Yellow", "Orange", "Green", "Blue"],
+    ],
+    [
+      ["Grace", "Hugo", "Alice", "Mark", "Jill"], ["12", "Robot School", "6", "Lucy", "3"], ["A", "C", "B", "B", "A"],
+      ["Blue", "Yellow", "Green", "Purple", "Red"],
+    ],
+    [
+      ["Sue", "Alex", "Lucy", "Matt", "Jill"], ["Ugly", "15", "Mrs Rice", "20", "Park School"], ["C", "A", "A", "B", "C"],
+      ["Yellow", "Pink", "Red", "Brown", "Green"],
+    ],
   ]);
+});
+
+test("Tests 4–6 link to their edition and use its illustrated reading answers", () => {
+  const keys = midtermTests.slice(3).map(({ source, parts }) => {
+    assert.equal(source.href, "https://online.flipbuilder.com/sdtta/jlmw/");
+    return parts.filter(({ id }) => id === "r4" || id === "r5").map(({ questions }) =>
+      questions.map(({ options, answer }) => options?.[answer ?? -1]?.label));
+  });
+  assert.deepEqual(keys, [
+    [["kitchen", "dinner", "book", "tablet", "rug"], ["The boy", "Four", "A monkey", "The girl", "Pointing"]],
+    [["kitchen", "television", "sofa", "piano", "pictures"], ["On the flowers", "The head", "Flying", "In the tree", "A kite"]],
+    [["hats", "books", "sand", "football", "fish"], ["A telephone", "On the table", "The boy", "On the cake", "Dad"]],
+  ]);
+});
+
+test("listening answer banks include all scene names, name and number choices, and colours", () => {
+  const nameBanks = [
+    ["Pat", "Mark", "Jill", "Lucy", "Hugo", "Alice", "Kim"],
+    ["Ben", "Grace", "Mark", "Kim", "Alice", "Hugo", "Nick"],
+    ["Pat", "Sam", "Anna", "Dan", "Lucy", "Nick", "Tom"],
+    ["Mark", "Eva", "Dan", "Alice", "Grace", "Nick", "Alex"],
+    ["Mark", "Jill", "Pat", "Alice", "Tom", "Grace", "Hugo"],
+    ["Matt", "Tom", "Hugo", "Lucy", "Sue", "Jill", "Alex"],
+  ];
+  for (const { number, parts } of midtermTests) {
+    for (const part of parts.filter(({ id }) => ["l1", "l2", "l4"].includes(id))) {
+      const bank = part.listeningBank?.map(({ label }) => label) ?? [];
+      assert.ok(bank.length > 3);
+      assert.equal(new Set(bank).size, bank.length);
+      for (const question of part.questions) {
+        assert.ok(question.options && bank.includes(question.options[question.answer].label));
+      }
+      if (part.id === "l1") assert.deepEqual(bank, nameBanks[number - 1]);
+      if (part.id === "l2") assert.deepEqual(new Set(bank), new Set(part.questions.flatMap(({ options }) => options?.map(({ label }) => label) ?? [])));
+      if (part.id === "l4") assert.equal(bank.length, 11);
+    }
+    assert.equal(parts.find(({ id }) => id === "l3")?.listeningBank, undefined);
+  }
 });
